@@ -285,13 +285,13 @@ final class CallAudio: @unchecked Sendable {
         observer = nil
         if uplink { stopCapture() }
         engine.stop()
-        let (underruns, trims) = playback.withLockUnchecked { buffer in
-            let stats = (buffer.underruns, buffer.trims)
+        let (underruns, trims, quiet) = playback.withLockUnchecked { buffer in
+            let stats = (buffer.underruns, buffer.trims, buffer.quietTrims)
             buffer.reset()
             return stats
         }
         if underruns > 0 || trims > 0 {
-            Self.logger.info("Call playback underruns=\(underruns) buffer trims=\(trims)")
+            Self.logger.info("Call playback underruns=\(underruns) buffer trims=\(trims) quiet trims=\(quiet)")
         }
     }
 
@@ -322,6 +322,11 @@ final class CallAudio: @unchecked Sendable {
         let missing = lastDownlinkSequence.map { last in
             sequence > last ? Int(min(sequence - last - 1, 2)) : 0
         } ?? 0
+        let arrival = DispatchTime.now().uptimeNanoseconds / 1_000_000
+        playback.withLockUnchecked { buffer in
+            buffer.setLowLatency(false)
+            buffer.observeArrival(ms: arrival, paired: pairFrames, lost: missing > 0)
+        }
         if pairFrames {
             guard let (first, second) = AudioSeal.splitPair(payload) else { return nil }
             if missing > 0 { conceal(missing * 2) }
@@ -345,7 +350,7 @@ final class CallAudio: @unchecked Sendable {
         return libOpusDecoder.decode(payload, fec: true) { samples in
             playback.withLockUnchecked { buffer in
                 buffer.setLowLatency(false)
-                buffer.push(samples)
+                buffer.push(samples, recovered: true)
             }
         }
         #else
@@ -360,7 +365,7 @@ final class CallAudio: @unchecked Sendable {
             let pushed = libOpusDecoder.conceal { samples in
                 playback.withLockUnchecked { buffer in
                     buffer.setLowLatency(false)
-                    buffer.push(samples)
+                    buffer.push(samples, recovered: true)
                 }
             }
             if !pushed { break }
@@ -731,6 +736,9 @@ struct Jitter {
     private var samples = [Float]()
     private var head = 0
     private var lowLatency = false
+    private var sinceQuietTrim = 0
+    private var lastArrival: UInt64?
+    private(set) var jitterMs = 0
     private let coc: Bool
     private var start: Int
     private var primed = false
@@ -741,6 +749,7 @@ struct Jitter {
     private var fadeRemaining = 0
     private(set) var underruns = 0
     private(set) var trims = 0
+    private(set) var quietTrims = 0
 
     init(coc: Bool = false) {
         self.coc = coc
@@ -760,6 +769,9 @@ struct Jitter {
     mutating func setLowLatency(_ enabled: Bool) {
         guard enabled != lowLatency else { return }
         lowLatency = enabled
+        sinceQuietTrim = 0
+        lastArrival = nil
+        jitterMs = 0
         samples.removeAll(keepingCapacity: true)
         head = 0
         start = minimum
@@ -767,10 +779,30 @@ struct Jitter {
         stable = 0
     }
 
-    mutating func push(_ frames: UnsafeBufferPointer<Float>) {
+    // A paired delivery has one timestamp, even though it produces two decoded frames.
+    // Hold on to the extra reserve during a burst, then decay the peak as packets recover.
+    mutating func observeArrival(ms: UInt64, paired: Bool, lost: Bool) {
+        defer { lastArrival = ms }
+        guard let lastArrival, ms >= lastArrival else { return }
+        let interval = paired ? 40 : 20
+        let deviation = abs(Int(min(ms - lastArrival, 120)) - interval)
+        jitterMs = lost ? 80 : max(jitterMs * 7 / 8, min(80, deviation))
+        if lost { sinceQuietTrim = 0 }
+    }
+
+    mutating func push(_ frames: UnsafeBufferPointer<Float>, recovered: Bool = false) {
         if head >= 48_000 {
             samples.removeFirst(head)
             head = 0
+        }
+        // Recover 20 ms of drift during a pause, at most once per 300 ms of
+        // playback. Keep a complete reserve, even on a burst of paired packets.
+        if primed && !lowLatency && !recovered && jitterMs <= 12 && frames.count == frameLength && count >= start &&
+            sinceQuietTrim >= 15 * frameLength && frames.allSatisfy({ abs($0) <= 0.003 }) {
+            sinceQuietTrim = 0
+            quietTrims += 1
+            trims += 1
+            return
         }
         samples.append(contentsOf: frames)
         // A burst after a Bluetooth stall or clock drift would otherwise grow the delay.
@@ -805,15 +837,17 @@ struct Jitter {
                 start = min(start + frameLength, maximum)
                 stable = 0
                 underruns += 1
+                sinceQuietTrim = 0
                 beginFade()
             }
             applyFade(to: tail, count: remaining)
         } else {
+            sinceQuietTrim = min(15 * frameLength, sinceQuietTrim + written)
             stable += written
             if stable >= Self.stableLength {
                 stable = 0
                 start = max(minimum, start - frameLength)
-                if count > start + frameLength {
+                if lowLatency && count > start + frameLength {
                     head = samples.count - start
                     needsFade = true
                     trims += 1

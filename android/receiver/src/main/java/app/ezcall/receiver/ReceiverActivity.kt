@@ -2121,6 +2121,10 @@ open class ReceiverActivity : AppCompatActivity() {
                     opensPage = true, click = ::openAutofillSettings).apply {
                     updateDetail(getString(R.string.r_sms_autofill_detail))
                 })
+                val fa = resources.configuration.locales[0].language == "fa"
+                addView(SettingRow(R.drawable.receiver_sync, if (fa) "ابزارهای اشتراک‌گذاری" else "Sharing tools", opensPage = true) {
+                    startActivity(Intent(this@ReceiverActivity, CompanionActivity::class.java))
+                }.apply { updateDetail(if (fa) "فایل و اعلان برنامه‌ها" else "Files and app notifications") })
                 addView(SettingRow(R.drawable.ic_recordings, getString(R.string.r_recordings), opensPage = true) {
                     startActivity(Intent(this@ReceiverActivity, ReceiverRecordingsActivity::class.java))
                 }.apply { updateDetail(getString(R.string.r_recordings_detail)) })

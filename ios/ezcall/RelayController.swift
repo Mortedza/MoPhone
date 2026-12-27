@@ -280,6 +280,11 @@ private final class RelayCoC: NSObject, @preconcurrency StreamDelegate {
 @MainActor
 final class RelayController: NSObject, ObservableObject {
     static let shared = RelayController()
+    lazy var companion = CompanionSession { [weak self] message in
+        guard let self, self.handshake == .authenticated,
+              (self.phoneCall == nil || message.type == "tools_ready"), !self.acknowledgingUnpair else { return false }
+        return self.send(message)
+    }
     static let handsetAudioWarning = "Call Audio isn’t ready. You may not hear the call on this iPhone. Use the sending Android phone for audio."
     private static let handsetAudioWarningKey = "acknowledgedHandsetCallAudio"
     static let outgoingMicrophoneRequired = "Allow microphone access in iPhone Settings to make calls."
@@ -404,6 +409,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private struct Capabilities: Decodable {
+        let tools_v1: Bool?
         let control: Bool
         let dial: Bool
         let end_call: Bool?
@@ -690,6 +696,7 @@ final class RelayController: NSObject, ObservableObject {
     @Published private(set) var phoneCall: PhoneCall? {
         didSet {
             if oldValue == nil && phoneCall != nil {
+                companion.interrupt()
                 armSyncDeadline()
             } else if oldValue != nil && phoneCall == nil {
                 _ = after(0) { $0.resumeSyncAfterCall() }
@@ -1613,6 +1620,7 @@ final class RelayController: NSObject, ObservableObject {
     private func forgetPhone(keepingData: Bool = false, acknowledging id: String? = nil) {
         SenderTunnel.shared.stop()
         guard vaultRead else { return }
+        companion.forget()
         if id == nil { stopBluetooth() }
         drainPersistWrites()
         resetRecordingRequests(reason: .silent)
@@ -3847,6 +3855,7 @@ final class RelayController: NSObject, ObservableObject {
         handshakeDeadline?.invalidate()
         handshakeDeadline = nil
         handshake = .idle
+        companion.disconnect()
         acknowledgingUnpair = false
         clientKey = nil
         usesReceiverKeys = false
@@ -4796,6 +4805,9 @@ final class RelayController: NSObject, ObservableObject {
             if let rawID = header.id, let id = UUID(uuidString: rawID) { confirmHangUp(id) }
         case "capabilities":
             let capabilities = try decoder.decode(Capabilities.self, from: payload)
+            if capabilities.tools_v1 == true && !companion.ready {
+                companion.advertiseTools()
+            }
             compactReadyPeer = capabilities.compact_ready == true ? peripheral?.identifier : nil
             let firstCapabilities = !receivedCapabilities
             callControl = capabilities.control
@@ -5075,6 +5087,11 @@ final class RelayController: NSObject, ObservableObject {
             calls.ended(id, reason: .failed)
             if data.endCalls(matching: notice.id) { persistLiveCalls() }
             report(String((notice.message ?? "Android couldn’t complete the call action.").prefix(200)))
+        case "app_notice", "notice_result", "file_invite", "file_lan", "file_cancel":
+            if companion.ready && phoneCall == nil,
+               let object = try? JSONSerialization.jsonObject(with: payload) as? [String: Any] {
+                companion.receive(object)
+            }
         case "recordings_batch", "recording_lan", "recording_error":
             handleRecordingMessage(header, payload: payload)
         case "sync_lan", "sync_begin", "sms_batch", "sms_unread_batch", "sms_deleted_batch",
@@ -6137,6 +6154,7 @@ final class RelayController: NSObject, ObservableObject {
             textInputButtonTitle: ezText("Send"), textInputPlaceholder: ezText("Text Message · SMS"))
         let placeholder = ezText("New message on Android")
         UNUserNotificationCenter.current().setNotificationCategories([
+            CompanionNotifications.replyCategory,
             UNNotificationCategory(identifier: "relay-call-reply", actions: [decline], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "relay-sms", actions: [reply, read], intentIdentifiers: [],
                                    hiddenPreviewsBodyPlaceholder: placeholder, options: []),

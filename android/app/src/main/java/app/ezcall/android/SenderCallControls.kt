@@ -148,6 +148,11 @@ internal class SenderCallControls(private val context: Context) {
 
     data class RingingDestination(val number: String, val subscription: Int?, val native: Call)
 
+    fun mailboxDestination(id: String): RingingDestination? = ringingDestination(id)?.takeIf {
+        Build.VERSION.SDK_INT >= 29 && ownership.receiver(id) == null && shareable(it.native) &&
+            it.native.details.callDirection == Call.Details.DIRECTION_INCOMING
+    }
+
     fun ringingDestination(id: String): RingingDestination? =
         call(id)?.takeIf { state(it) == "ringing" }?.let { RingingDestination(number(it), it.sendableSim(context), it) }
 

@@ -172,12 +172,16 @@ internal data class RecordingLanOffer(
 internal class RecordingLanServer private constructor(
     private val selector: Selector,
     private val listeners: List<ServerSocketChannel>,
-    private val source: EncryptedRecordingFile,
+    private val source: EncryptedRecordingFile?,
     private val timing: RecordingLanTiming,
 ) : Closeable {
     val endpoints: List<InetSocketAddress> = listeners.map { it.localAddress as InetSocketAddress }
     val key = ByteArray(32).also(SecureRandom()::nextBytes)
-    val bytes = source.size
+    var bytes = source?.size ?: 0L
+        private set
+    private var filePayload: ByteArray? = null
+    private var receiveFile = false
+    private var authenticated = false
     private val closed = AtomicBoolean(false)
     @Volatile private var client: SocketChannel? = null
     private var worker: Thread? = null
@@ -214,7 +218,7 @@ internal class RecordingLanServer private constructor(
                 } finally {
                     track(null)
                 }
-                if (ok) return true
+                if (ok || (authenticated && filePayload != null)) return ok
             }
         }
         return false
@@ -237,6 +241,7 @@ internal class RecordingLanServer private constructor(
                 require(proofSize in 25..Wire.MAX_FRAME)
                 val proof = ByteArray(proofSize).also(input::readFully)
                 require(session.open(proof).isEmpty())
+                authenticated = true
                 connection.soTimeout = RecordingTransferPolicy.SOCKET_READ_TIMEOUT_MS
                 connection.sendBufferSize = 64 * 1024
                 lastProgressAt.set(timing.nanoClock())
@@ -254,6 +259,25 @@ internal class RecordingLanServer private constructor(
                         timing.parkNanos(pollNs)
                     }
                 }
+                if (receiveFile) {
+                    val destination = checkNotNull(filePayload)
+                    output.write(Wire.frame(session.seal(byteArrayOf(1))))
+                    output.flush()
+                    var position = 0
+                    while (position < destination.size && !closed.get()) {
+                        val length = input.readInt()
+                        require(length in 25..Wire.MAX_FRAME)
+                        val plain = session.open(ByteArray(length).also(input::readFully))
+                        require(plain.size in 1..minOf(CHUNK_BYTES, destination.size - position))
+                        plain.copyInto(destination, position)
+                        position += plain.size
+                        lastProgressAt.set(timing.nanoClock())
+                    }
+                    if (closed.get() || position != destination.size) return false
+                    output.write(Wire.frame(session.seal(byteArrayOf(2))))
+                    output.flush()
+                    return true
+                }
                 val buffer = ByteArray(CHUNK_BYTES)
                 var offset = 0L
                 while (!closed.get()) {
@@ -262,7 +286,11 @@ internal class RecordingLanServer private constructor(
                     }
                     val remaining = bytes - offset
                     if (remaining <= 0) break
-                    val count = source.readAt(offset, buffer, 0, minOf(remaining, buffer.size.toLong()).toInt())
+                    val wanted = minOf(remaining, buffer.size.toLong()).toInt()
+                    val count = source?.readAt(offset, buffer, 0, wanted) ?: run {
+                        checkNotNull(filePayload).copyInto(buffer, 0, offset.toInt(), offset.toInt() + wanted)
+                        wanted
+                    }
                     require(count > 0) { "Recording stream ended early" }
                     val chunk = if (count == buffer.size) buffer.copyOf() else buffer.copyOf(count)
                     output.write(Wire.frame(session.seal(chunk)))
@@ -300,7 +328,7 @@ internal class RecordingLanServer private constructor(
         client = null
         listeners.forEach { runCatching { it.close() } }
         runCatching { selector.close() }
-        runCatching { source.close() }
+        runCatching { source?.close() }
         // The transfer key is single-use; wipe the server's copy once the listener is closed.
         key.fill(0)
     }
@@ -314,6 +342,20 @@ internal class RecordingLanServer private constructor(
             timing: RecordingLanTiming = RecordingLanTiming(),
         ): RecordingLanServer? {
             if (source.size <= 0) return null
+            return bind(source, addresses, timing)
+        }
+
+        fun file(payload: ByteArray, receive: Boolean, addresses: List<Inet4Address>): RecordingLanServer? {
+            require(payload.size in 1..NearbyFiles.LIMIT)
+            return bind(null, addresses, RecordingLanTiming())?.apply {
+                filePayload = payload
+                bytes = payload.size.toLong()
+                receiveFile = receive
+            }
+        }
+
+        private fun bind(source: EncryptedRecordingFile?, addresses: List<Inet4Address>,
+                         timing: RecordingLanTiming): RecordingLanServer? {
             val selector = runCatching { Selector.open() }.getOrNull() ?: return null
             val listeners = addresses.asSequence().distinct().mapNotNull { address ->
                 val listener = runCatching { ServerSocketChannel.open() }.getOrNull() ?: return@mapNotNull null
@@ -361,6 +403,7 @@ internal fun readRecordingFrames(
 internal class RecordingLanClient(
     private val offer: RecordingLanOffer,
     private val timing: RecordingLanClientTiming = RecordingLanClientTiming(),
+    private val upload: ByteArray? = null,
 ) : Closeable {
     private val closed = AtomicBoolean(false)
     @Volatile private var socket: Socket? = null
@@ -403,6 +446,22 @@ internal class RecordingLanClient(
             output.write(Wire.frame(session.seal(byteArrayOf())))
             output.flush()
             val input = DataInputStream(BufferedInputStream(it.getInputStream()))
+            if (upload != null) {
+                require(upload.size.toLong() == offer.bytes && upload.size in 1..NearbyFiles.LIMIT)
+                fun expect(value: Byte) {
+                    val length = input.readInt()
+                    require(length in 25..Wire.MAX_FRAME)
+                    require(session.open(ByteArray(length).also(input::readFully)).single() == value)
+                }
+                expect(1)
+                for (offset in upload.indices step 16_384) {
+                    if (closed.get()) return false
+                    output.write(Wire.frame(session.seal(upload.copyOfRange(offset, minOf(upload.size, offset + 16_384)))))
+                }
+                output.flush()
+                expect(2)
+                return !closed.get()
+            }
             return readRecordingFrames(input, session, offer.bytes, { closed.get() }, onChunk)
         }
     }

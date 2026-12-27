@@ -108,7 +108,7 @@ internal class CallAudio(private val context: Context, private val events: Event
 
     private class Stream(val callId: String, val attempt: Int, val downlink: DownlinkPackets, val lanPcm: Boolean,
                          val directOpus: Boolean, val preparedWifiReady: () -> Boolean, val liveGatt: Boolean,
-                         val recordable: Boolean) {
+                         val recordable: Boolean, val mailbox: Boolean) {
         val key = ByteArray(32).also(SecureRandom()::nextBytes)
         val seal = Wire.AudioSeal(key, Wire.AudioSeal.ANDROID_TO_IPHONE, Wire.AudioSeal.IPHONE_TO_ANDROID)
         val recordingHalves = CallRecordingPcm.RecordingHalvesGate()
@@ -152,7 +152,7 @@ internal class CallAudio(private val context: Context, private val events: Event
               digital: Boolean = false, guidedCall: GuidedCall? = null,
               isolateHandset: Boolean = false, directOpus: Boolean = false,
               method: HandsetMethod = HandsetMethod.DEFAULT, sim: SimPath = SimPath.SYSTEM,
-              preparedWifiReady: () -> Boolean = { false }) = post {
+              mailbox: Boolean = false, preparedWifiReady: () -> Boolean = { false }) = post {
         endStream(null)
         val current = ensureLink(launch = true)
         if (current == null) {
@@ -168,7 +168,7 @@ internal class CallAudio(private val context: Context, private val events: Event
             return@post
         } else null
         stream = Stream(callId, attempt, DownlinkPackets(payloadLimit, supportsPairs, media), fastCapture,
-            directOpus, preparedWifiReady,
+            directOpus, preparedWifiReady, mailbox = mailbox,
             // The two calibration handlers rewrite PCM or play prompts and must never reach a recording.
             recordable = !calibration && guidedCall == null && !digital && !acoustic,
             // A reduced handset level or OEM SIM path was verified only on the calibrated transport.
@@ -199,6 +199,31 @@ internal class CallAudio(private val context: Context, private val events: Event
 
     fun numberTest(attempt: Int, readiness: Int) =
         stream?.takeIf { it.attempt == attempt && it.activeReadiness == readiness }?.number
+
+    fun playMailboxPrompt(token: Int, prompt: ByteArray, completed: (Boolean) -> Unit) {
+        val audio = stream
+        val current = link
+        if (audio == null || !audio.mailbox || current == null || audio.attempt != token || audio.activeReadiness != token) {
+            completed(false)
+            return
+        }
+        thread(name = "ezcall-mailbox", isDaemon = true) {
+            val ok = runCatching {
+                var next = SystemClock.elapsedRealtime()
+                for (offset in prompt.indices step AudioBridge.FRAME_BYTES) {
+                    val now = SystemClock.elapsedRealtime()
+                    if (next > now) Thread.sleep(next - now)
+                    val frame = prompt.copyOfRange(offset, offset + AudioBridge.FRAME_BYTES)
+                    synchronized(current.output) {
+                        check(stream === audio && link === current && audio.activeReadiness == token)
+                        AudioBridge.write(current.output, AudioBridge.PCM, AudioBridge.tagged(token, frame))
+                    }
+                    next = maxOf(next + AudioBridge.FRAME_MS, SystemClock.elapsedRealtime())
+                }
+            }.isSuccess
+            completed(ok)
+        }
+    }
 
     // Start only once, after RelayService has committed this exact route to the Receiver.
     fun startNumberPlayback(attempt: Int, readiness: Int, probe: GuidedNumber) {
@@ -409,6 +434,14 @@ internal class CallAudio(private val context: Context, private val events: Event
     private fun started(current: Stream, payload: ByteArray) {
         val active = payload.firstOrNull()?.toInt() ?: 0
         val injectionOpened = active and AudioBridge.UPLINK != 0
+        if (current.mailbox) {
+            if (!injectionOpened || active and AudioBridge.DOWNLINK == 0) {
+                endStream("Voicemail requires two-way audio.")
+                return
+            }
+            events.onAudioStarted(current.attempt, current.key.copyOf(), true, false, false, false)
+            return
+        }
         val directOpus = synchronized(current) {
             if (active and AudioBridge.DOWNLINK != 0) {
                 current.encoder = NativeCallOpus.openEncoderOrNull(current.downlink.frameLimit)
@@ -429,6 +462,15 @@ internal class CallAudio(private val context: Context, private val events: Event
     }
 
     private fun encode(current: Stream, readiness: Int, pcm: ByteArray) {
+        // Local voicemail never enters the receiver codec or transport. Until the greeting
+        // ends there is no recording tap, so even pre-roll is discarded.
+        if (current.mailbox) {
+            if (stream === current && readiness > 0 && current.activeReadiness == readiness &&
+                pcm.size == AudioBridge.FRAME_BYTES) {
+                recordingTap?.takeIf { it.callId == current.callId }?.sink?.downlink(pcm)
+            }
+            return
+        }
         val raw = current.lanPcm && events.lanPcmReady()
         var recordingFrame: ByteArray? = null
         val packets = synchronized(current) {

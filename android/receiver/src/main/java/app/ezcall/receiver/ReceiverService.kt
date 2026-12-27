@@ -1,6 +1,7 @@
 package app.ezcall.receiver
 
 import app.ezcall.android.RouteState
+import app.ezcall.android.NearbyFiles
 import app.ezcall.android.resumeNotice
 import app.ezcall.android.RESUME_NOTICE_ID
 
@@ -712,6 +713,7 @@ internal class ReceiverService : Service() {
     }
 
     override fun onDestroy() {
+        NearbyFiles.interrupted()
         if (loading === this) loading = null
         startupPair?.fill(0)
         startupPair = null
@@ -1517,6 +1519,7 @@ internal class ReceiverService : Service() {
             return false
         }
         if (enrolling) {
+            CompanionActivity.setAllowed(this, false)
             CallReminder.clear(this)
             ReceiverVpn.stop(this)
             RelayConnectionService.register(this)
@@ -1525,6 +1528,15 @@ internal class ReceiverService : Service() {
         state.paired = true
         return true
     }
+
+    var toolsReady = false
+        private set
+
+    fun advertiseTools(): Boolean = send("tools_ready", java.util.UUID.randomUUID().toString(),
+        JSONObject().put("alerts", getSharedPreferences("companion", MODE_PRIVATE).getBoolean("alerts", false)))
+
+    fun sendTool(packet: JSONObject) = toolsReady && state.connected && !leaving &&
+        state.inCall == null && state.managedCalls.isEmpty() && link?.send(packet) == true
 
     private fun receive(message: JSONObject) {
         val type = message.getString("type")
@@ -1542,6 +1554,7 @@ internal class ReceiverService : Service() {
                 show(if (recovery?.ending == true) "Ending the call…" else if (link?.internetConnected == true) getString(R.string.r_internet) else "Connected over Bluetooth.")
             }
             "capabilities" -> {
+                if (!toolsReady && message.optBoolean("tools_v1")) toolsReady = advertiseTools()
                 val firstCapabilities = sharing == null
                 state.perSimAccounts = message.optBoolean("sim_phone_accounts")
                 state.canControl = message.optBoolean("control")
@@ -1882,6 +1895,11 @@ internal class ReceiverService : Service() {
                     show(messageText.ifEmpty { getString(R.string.r_call_audio_unavailable) }.take(250))
                 }
             }
+            "app_notice" -> if (toolsReady) CompanionActivity.notice(this, message)
+            "notice_result" -> if (toolsReady) SharedNoticeReply.result(this, id, message.optBoolean("ok"))
+            "file_invite", "file_lan", "file_cancel" -> if (toolsReady) {
+                NearbyFiles.dispatch("sender", message, state.inCall != null || state.managedCalls.isNotEmpty()) { link?.send(it) }
+            }
             "recordings_batch" -> receiveRecordings(id, message)
             "recording_lan" -> receiveRecordingLan(id, message)
             "recording_error" -> receiveRecordingError(id, message)
@@ -1932,6 +1950,7 @@ internal class ReceiverService : Service() {
     }
 
     private fun receiveCall(call: ReceivedCall) {
+        if (call.state != "ended") NearbyFiles.interrupted()
         if (preparedLanAudio?.first == call.id && (call.state == "ended" || call.state == "held" ||
                 call.state == "active" && call.controlOffered == false)) clearPreparedLanAudio()
         if (pendingCall?.hides(call.id, call.state) == true) return
@@ -2322,6 +2341,7 @@ internal class ReceiverService : Service() {
     }
 
     private fun clearDownloadedRecordings() {
+        CompanionActivity.setAllowed(this, false)
         resetRecordingRequests()
         state.recordingDownloadError = null
         state.recordingsError = null
@@ -3369,6 +3389,8 @@ internal class ReceiverService : Service() {
     }
 
     private fun disconnected() {
+        toolsReady = false
+        NearbyFiles.interrupted()
         handler.removeCallbacks(retryCallRecovery)
         invalidateMicrophoneUplink()
         alerts.cancel(BATTERY_ALERT)

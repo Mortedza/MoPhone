@@ -132,7 +132,14 @@ struct EzcallApp: App {
     }
 
     var body: some Scene {
-        WindowGroup { RelayWindow { windowContent(sceneID: $0) } }
+        WindowGroup {
+            RelayWindow { id in
+                ProtectedWindow { windowContent(sceneID: id) }
+                    .environment(\.locale, language.locale)
+                    .environment(\.layoutDirection, language.direction)
+                    .preferredColorScheme(appearance.colorScheme)
+            }
+        }
         .backgroundTask(.appRefresh(Self.refreshID)) {
             await relay.refreshInBackground()
             await scheduleRefresh()
@@ -993,6 +1000,7 @@ private final class EzcallDelegate: NSObject, UIApplicationDelegate, UNUserNotif
             title: ezText("Decline with SMS"), options: [.authenticationRequired],
             textInputButtonTitle: ezText("Send"), textInputPlaceholder: ezText("Text Message · SMS"))
         UNUserNotificationCenter.current().setNotificationCategories([
+            CompanionNotifications.replyCategory,
             UNNotificationCategory(identifier: "relay-call-reply", actions: [decline], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "relay-sms", actions: [reply, read], intentIdentifiers: [],
                                    hiddenPreviewsBodyPlaceholder: ezText("New message on Android"), options: []),
@@ -1031,6 +1039,7 @@ private final class EzcallDelegate: NSObject, UIApplicationDelegate, UNUserNotif
                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         let request = notification.request
         if request.identifier == SMSAlertTone.previewID { return [.sound] }
+        if request.identifier.hasPrefix("easycall-mirror-") { return [.banner, .list] }
         if request.content.categoryIdentifier.hasPrefix("relay-sms") || request.identifier.hasPrefix("call-") || request.identifier.hasPrefix("health-") {
             return [.banner, .list, .sound, .badge]
         }
@@ -1051,6 +1060,17 @@ private final class EzcallDelegate: NSObject, UIApplicationDelegate, UNUserNotif
                                            didReceive response: UNNotificationResponse,
                                            withCompletionHandler completionHandler: @escaping @Sendable () -> Void) {
         let request = response.notification.request
+        if request.identifier.hasPrefix("easycall-mirror-") {
+            if response.actionIdentifier == "easycall-app-reply",
+               let text = (response as? UNTextInputNotificationResponse)?.userText {
+                let id = String(request.identifier.dropFirst("easycall-mirror-".count))
+                Task { @MainActor in
+                    RelayController.shared.companion.reply(id: id, text: text)
+                    completionHandler()
+                }
+            } else { completionHandler() }
+            return
+        }
         if request.identifier.hasPrefix("call-reminder-") {
             Task { @MainActor in
                 RelayController.shared.siriDestination = .missedCalls
@@ -2676,6 +2696,9 @@ private struct RelaySettings: View {
 
     var body: some View {
         Form {
+            Section {
+                AppLockSetting()
+            }
             Section(language == .fa ? "اتصال" : "Connection") {
                 NavigationLink {
                     if relay.isPaired {
@@ -2695,6 +2718,12 @@ private struct RelaySettings: View {
                         callSettings
                     } label: {
                         settingsLabel("Calls", systemImage: "phone.fill")
+                    }
+                    NavigationLink {
+                        CompanionView(session: relay.companion)
+                    } label: {
+                        Label(language == .fa ? "ابزارهای اشتراک‌گذاری" : "Sharing tools",
+                              systemImage: "square.and.arrow.up")
                     }
                     NavigationLink {
                         syncSettings
