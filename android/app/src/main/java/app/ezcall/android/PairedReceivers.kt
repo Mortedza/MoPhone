@@ -95,6 +95,7 @@ internal class PairedReceivers(context: Context) {
         val edit = preferences.edit().remove(PREFIX + id)
         if (vpnReceiver == id) edit.remove(VPN_RECEIVER)
         edit.remove("recordings.$id")
+        if (preferences.getString("mirrorPeer", null) == id) edit.remove("mirrorPeer").remove("mirrorApps").remove("mirrorReplies")
         check(edit.commit())
     }
 

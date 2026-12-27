@@ -91,6 +91,7 @@
         EA7300000000000000000003 /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7300000000000000000007; };
         EA7300000000000000000004 /* ezcallTunnel.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = EA7300000000000000000009; settings = {ATTRIBUTES = (RemoveHeadersOnCopy,); }; };
         AF1100000000000000000005 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001F; };
+        EC70B0000000000000000001 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC70B0000000000000000011 /* Companion.swift */; };
         AE10C0000000000000000001 /* RecordingCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE10C0000000000000000011 /* RecordingCore.swift */; };
         AE10C0000000000000000002 /* Recordings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE10C0000000000000000012 /* Recordings.swift */; };
         AE10C0000000000000000003 /* RecordingsPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE10C0000000000000000013 /* RecordingsPlayback.swift */; };
@@ -216,6 +217,7 @@
         EA7300000000000000000007 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
         EA7300000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
         EA7300000000000000000009 /* ezcallTunnel.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ezcallTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+        EC70B0000000000000000011 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
         AE10C0000000000000000011 /* RecordingCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingCore.swift; sourceTree = "<group>"; };
         AE10C0000000000000000012 /* Recordings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recordings.swift; sourceTree = "<group>"; };
         AE10C0000000000000000013 /* RecordingsPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingsPlayback.swift; sourceTree = "<group>"; };
@@ -283,6 +285,7 @@
                 AA000000000000000000001E /* EzcallLanguage.swift */,
                 AA0000000000000000000091 /* SiriShortcuts.swift */,
                 AA0000000000000000000095 /* IOSUpdatePolicy.swift */,
+                EC70B0000000000000000011 /* Companion.swift */,
                 AE10C0000000000000000011 /* RecordingCore.swift */,
                 AE10C0000000000000000012 /* Recordings.swift */,
                 AE10C0000000000000000013 /* RecordingsPlayback.swift */,
@@ -548,6 +551,7 @@
                 AA00000000000000000000A7 /* RelayStatusBadge.swift in Sources */,
                 AA00000000000000000000B0 /* SetEasyCallHotspotIntent.swift in Sources */,
                 AA000000000000000000007B /* WidgetConnection.swift in Sources */,
+                EC70B0000000000000000001 /* Companion.swift in Sources */,
                 AE10C0000000000000000001 /* RecordingCore.swift in Sources */,
                 AE10C0000000000000000002 /* Recordings.swift in Sources */,
                 AE10C0000000000000000003 /* RecordingsPlayback.swift in Sources */,
@@ -666,9 +670,9 @@
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = dwarf;
                 ENABLE_TESTABILITY = YES;
-                CURRENT_PROJECT_VERSION = 189;
+                CURRENT_PROJECT_VERSION = 190;
                 EZCALL_BUNDLE_IDENTIFIER = app.xcall.relay;
-                MARKETING_VERSION = 1.0.5;
+                MARKETING_VERSION = 1.0.6;
                 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
                 SWIFT_OPTIMIZATION_LEVEL = "-Onone";
             };
@@ -679,9 +683,9 @@
             buildSettings = {
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-                CURRENT_PROJECT_VERSION = 189;
+                CURRENT_PROJECT_VERSION = 190;
                 EZCALL_BUNDLE_IDENTIFIER = app.xcall.relay;
-                MARKETING_VERSION = 1.0.5;
+                MARKETING_VERSION = 1.0.6;
                 SWIFT_COMPILATION_MODE = wholemodule;
                 VALIDATE_PRODUCT = YES;
             };

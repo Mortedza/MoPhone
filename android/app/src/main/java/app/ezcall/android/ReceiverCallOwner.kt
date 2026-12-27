@@ -10,6 +10,8 @@ internal class ReceiverLink(val id: String, val supportsPingReply: Boolean = fal
                             val persistentCall: Boolean = false, val supportsLanHotspot: Boolean = false) {
     var supportsAudioRetry = false
     var supportsPezhvak = false
+    var supportsTools = false
+    var acceptsNotices = false
     // Repeated requests on this exact authenticated link must not restart audio again.
     private var resumed: String? = null
     private var resumedAt = 0L

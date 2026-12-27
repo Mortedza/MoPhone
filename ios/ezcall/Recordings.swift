@@ -594,6 +594,7 @@ final class RecordingLanClient: @unchecked Sendable {
     }
 
     private let offer: RecordingLanOffer
+    private let upload: Data?
     private let onChunk: @Sendable (Data) throws -> Void
     private let onProgress: @Sendable (Int64) -> Void
     private let onFinished: @Sendable (Bool) -> Void
@@ -609,11 +610,12 @@ final class RecordingLanClient: @unchecked Sendable {
     private var closed = false
     private var finished = false
 
-    init(offer: RecordingLanOffer,
+    init(offer: RecordingLanOffer, upload: Data? = nil,
          onChunk: @escaping @Sendable (Data) throws -> Void,
          onProgress: @escaping @Sendable (Int64) -> Void,
          onFinished: @escaping @Sendable (Bool) -> Void) {
         self.offer = offer
+        self.upload = upload
         self.onChunk = onChunk
         self.onProgress = onProgress
         self.onFinished = onFinished
@@ -735,6 +737,21 @@ final class RecordingLanClient: @unchecked Sendable {
         }
     }
 
+    private func sendFileChunk(_ peer: Peer, offset: Int) {
+        guard !closed, !finished, active === peer, let upload else { return }
+        guard offset < upload.count else { receiveLength(peer); return }
+        let end = min(upload.count, offset + 16_384)
+        guard let sealed = try? peer.link.seal(upload.subdata(in: offset..<end)),
+              let frame = try? RelayWire.frame(sealed) else { fail(peer); return }
+        armTimeout(peer, seconds: 20)
+        peer.connection.send(content: frame, completion: .contentProcessed { [weak self, weak peer] error in
+            guard let self, let peer, self.active === peer, !self.closed else { return }
+            if error != nil { self.fail(peer); return }
+            self.onProgress(Int64(end))
+            self.sendFileChunk(peer, offset: end)
+        })
+    }
+
     private func receiveBody(_ peer: Peer, size: Int) {
         armTimeout(peer, seconds: 20)
         peer.connection.receive(minimumIncompleteLength: size, maximumLength: size) {
@@ -743,7 +760,7 @@ final class RecordingLanClient: @unchecked Sendable {
             guard error == nil, let data, data.count == size else { return self.fail(peer) }
             guard let plain = try? peer.link.open(data), !plain.isEmpty,
                   plain.count <= 16 * 1_024,
-                  self.received + Int64(plain.count) <= self.offer.bytes else {
+                  (self.upload != nil || self.received + Int64(plain.count) <= self.offer.bytes) else {
                 return self.fail(peer)
             }
             if self.active == nil {
@@ -752,6 +769,16 @@ final class RecordingLanClient: @unchecked Sendable {
                     other.connection.cancel()
                 }
                 self.peers = [peer]
+            }
+            if let upload = self.upload {
+                guard upload.count == Int(self.offer.bytes) else { return self.fail(peer) }
+                if self.received == 0 && plain == Data([1]) {
+                    self.received = 1
+                    self.sendFileChunk(peer, offset: 0)
+                } else if self.received == 1 && plain == Data([2]) {
+                    self.finish(true)
+                } else { self.fail(peer) }
+                return
             }
             do {
                 try self.onChunk(plain)

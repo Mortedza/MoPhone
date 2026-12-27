@@ -272,6 +272,14 @@ internal class RelayService : Service() {
     private var sampledInternetCall: String? = null
     private var audioPublished = false
     private var audioAttempt = 0
+    private val mailbox by lazy {
+        Mailbox(this, nativeCalls, { callAudio }, {
+            !stopped && !stoppingAudio && audioCall == null && !calibration.running &&
+                calibration.phase != CallAudioCalibration.Phase.WAITING && !callRecorder.busy &&
+                pendingDial == null && declineReply == null && owner.claim == null &&
+                controlAllowed(permission.ANSWER_PHONE_CALLS) && CallAudio.Setup.enabled(this)
+        }, { ++audioAttempt })
+    }
     private var audioRouteV2 = false
     private var audioReadiness = 0
     private var lastAudioReadiness = 0
@@ -447,6 +455,10 @@ internal class RelayService : Service() {
                                     directOpus: Boolean) {
             handler.post {
                 try {
+                    if (mailbox.owns(attempt)) {
+                        mailbox.started(attempt, uplink)
+                        return@post
+                    }
                     val callId = audioCall ?: return@post
                     if (stopped || attempt != audioAttempt || relayedCall != callId ||
                         !receiverHasAudio(callId) || recoveringCall != null || stoppingAudio) return@post
@@ -543,6 +555,10 @@ internal class RelayService : Service() {
 
         override fun onRouteActive(attempt: Int, readiness: Int, mode: Int) {
             handler.post {
+                if (mailbox.owns(attempt)) {
+                    if (readiness == attempt) mailbox.activated(attempt)
+                    return@post
+                }
                 val id = audioCall ?: return@post
                 if (attempt != audioAttempt || readiness != audioReadiness || readiness <= 0 ||
                     !audioPublished || recoveringCall != null || relayedCall != id || !receiverHasAudio(id)) return@post
@@ -632,6 +648,10 @@ internal class RelayService : Service() {
 
         override fun onAudioStopped(attempt: Int, reason: String?, routeFailed: Boolean, uplinkReception: String?) {
             handler.post {
+                if (mailbox.owns(attempt)) {
+                    mailbox.stop()
+                    return@post
+                }
                 val callId = audioCall?.takeIf { attempt == audioAttempt } ?: return@post
                 uplinkReception?.let { RelayState.lastUplinkReception = it }
                 val restart = restartAudioAfterStop
@@ -878,6 +898,10 @@ internal class RelayService : Service() {
 
         override fun onUplinkCheck(attempt: Int, readiness: Int, result: Int, mode: Int, paths: DirectCallPaths) {
             handler.post {
+                if (mailbox.owns(attempt)) {
+                    if (attempt == readiness) mailbox.checked(attempt, result)
+                    return@post
+                }
                 val id = audioCall ?: return@post
                 if (stopped || stoppingAudio || attempt != audioAttempt || readiness != audioReadiness ||
                     !audioCommitted || !receiverHasAudio(id) || recoveringCall != null) return@post
@@ -1423,6 +1447,7 @@ internal class RelayService : Service() {
 
     @Suppress("DEPRECATION")
     private fun useHandsetAudio(id: String, answerRinging: Boolean = false): Boolean {
+        if (mailbox.active) return false
         val current = callAudioControl(RelayState.current.connected, floating = answerRinging)
             ?.takeIf { it.id == id } ?: return false
         if (answerRinging && current.state == "ringing") {
@@ -1720,6 +1745,8 @@ internal class RelayService : Service() {
     }
 
     private fun disconnected(link: ReceiverLink) {
+        NearbyFiles.interrupted(link.id)
+        SharedAlerts.revoke(link.id)
         if (RelayState.pezhvakReceiver == link.id && RelayState.pezhvak.firstOrNull()?.running != true)
             RelayState.reportPezhvak(null, emptyList())
         if (link === vpnPeer) stopVpnSharing()
@@ -1933,6 +1960,7 @@ internal class RelayService : Service() {
             .put("contact_photo", contacts)
             .put("send_sms", Feature.SEND_SMS.active(this))
             .put(LocalHotspotProtocol.CAPABILITY, localHotspotAllowed())
+            .put("tools_v1", true)
             .put("recordings", pairings.sharesRecordings(receiver))
         if (liveLinks.any { it.id == receiver && it.supportsSmsLan }) packet.put(LanSmsSync.CAPABILITY, true)
         transport?.sendTo(receiver, packet)
@@ -2418,6 +2446,9 @@ internal class RelayService : Service() {
         publishSenderStatus()
     }
 
+    private fun toolsBusy() = stopped || call != null || audioCall != null || pendingDial != null ||
+        calibration.running || SenderInCallService.calls().isNotEmpty()
+
     private fun handleRequest(link: ReceiverLink, message: JSONObject) {
         // The frame already passed the authenticated session. A request this version can't read is dropped,
         // as protocol v1 has no generic error reply; closing the link would cut calls and SMS for a newer Receiver.
@@ -2501,6 +2532,18 @@ internal class RelayService : Service() {
                     wantsLan = link.supportsSmsLan && message.opt(LanSmsSync.CAPABILITY) == true)
             }
             "contact_save" -> saveContact(link, id, message)
+            "tools_ready" -> {
+                link.supportsTools = true
+                link.acceptsNotices = message.opt("alerts") == true
+                if (!link.acceptsNotices) SharedAlerts.revoke(link.id)
+            }
+            "notice_reply" -> if (link.supportsTools && link.acceptsNotices) {
+                val ok = !toolsBusy() && SharedAlerts.reply(this, link.id, id, message.optString("body"))
+                transport?.sendTo(link.id, PhoneData.packet("notice_result", id).put("ok", ok))
+            }
+            "file_invite", "file_accept", "file_done", "file_cancel" -> if (link.supportsTools) {
+                NearbyFiles.dispatch(link.id, message, toolsBusy()) { transport?.sendTo(link.id, it) }
+            }
             "recordings", "recording_fetch" -> when {
                 !pairings.sharesRecordings(link.id) -> transport?.sendTo(link.id,
                     PhoneData.packet("recording_error", id).put("message", getString(R.string.s_recording_denied)))
@@ -2699,7 +2742,7 @@ internal class RelayService : Service() {
 
     @Suppress("DEPRECATION")
     private fun answer(id: String, receiver: String) {
-        if (handsetAudioCall == id) {
+        if (mailbox.active || handsetAudioCall == id) {
             sendCallError(id, "This call is unavailable on this device.", receiver)
             return
         }
@@ -4416,7 +4459,7 @@ internal class RelayService : Service() {
     }
 
     @Suppress("DEPRECATION")
-    private fun canTakeNativeCall(receiver: String) = usingNativeCalls && controlAllowed(permission.ANSWER_PHONE_CALLS) &&
+    private fun canTakeNativeCall(receiver: String) = !mailbox.active && usingNativeCalls && controlAllowed(permission.ANSWER_PHONE_CALLS) &&
         transport?.supportsCallControls(receiver) == true &&
         transport?.audioReady(receiver, UplinkHealth.mediaPreference(this, receiver)) == true &&
         advertisedAudioMode(receiver) == CallAudio.Status.TWO_WAY && supportsPstnCallAudio()
@@ -4531,6 +4574,8 @@ internal class RelayService : Service() {
                 }
             }
         }
+        if (rows.isNotEmpty()) NearbyFiles.interrupted()
+        mailbox.update(rows)
         val controlled = rows.filter { it.owner != null }
         pendingNativeStates.entries.removeAll { (id, confirmation) ->
             val row = controlled.firstOrNull { it.call.id == id }
@@ -4609,6 +4654,7 @@ internal class RelayService : Service() {
     }
 
     private fun handleCall(intent: Intent) {
+        NearbyFiles.interrupted()
         val sim = carrierCallSubscription(intent) ?: return
         if (usingNativeCalls || nativeCalls.enabled()) {
             refreshNativeCalls()
@@ -5089,6 +5135,7 @@ internal class RelayService : Service() {
         }
         closeRecordingServers(receiver)
         smsResults.remove(receiver)
+        SharedAlerts.revoke(receiver)
         runCatching { smsOutbox.forgetReceiver(receiver) }
         val channel = transport
         val link = channel?.links()?.find { it.id == receiver }
@@ -5131,7 +5178,10 @@ internal class RelayService : Service() {
     override fun onDestroy() {
         if (calibration.phase == CallAudioCalibration.Phase.WAITING) calibration.cancel()
         else calibration.callId?.let(calibration::fail)
+        mailbox.stop()
+        SharedAlerts.revoke()
         if (instance === this) instance = null
+        NearbyFiles.interrupted()
         stopped = true
         callAudioBubble.hide()
         networkRecovery.stop()
@@ -5187,6 +5237,26 @@ internal class RelayService : Service() {
         const val ACTION_ADD_RECEIVER = "app.ezcall.android.ADD_RECEIVER"
         const val NOTIFICATION_CHANNEL = "relay"
         @Volatile private var instance: RelayService? = null
+
+        fun setMailbox(context: Context, enabled: Boolean) {
+            context.getSharedPreferences("mailbox", Context.MODE_PRIVATE).edit().putBoolean("enabled", enabled).apply()
+            if (!enabled) {
+                instance?.mailbox?.stop()
+                Mailbox.greeting(context).delete()
+            }
+        }
+
+        fun toolsConnected(peer: String, notices: Boolean = false) = instance?.let { service ->
+            !service.stopped && service.liveLinks.any {
+                it.id == peer && it.supportsTools && it !in service.pendingForget && (!notices || it.acceptsNotices)
+            }
+        } == true
+
+        fun sendTool(peer: String, packet: JSONObject): Boolean {
+            val service = instance ?: return false
+            if (service.toolsBusy() || !toolsConnected(peer, notices = packet.optString("type") == "app_notice")) return false
+            return service.transport?.sendTo(peer, packet) == true
+        }
 
         fun linkHealth(receiver: String) = if (instance?.transport?.internetConnected(receiver) == true)
             R.string.ez_health_internet else R.string.ez_health_bluetooth

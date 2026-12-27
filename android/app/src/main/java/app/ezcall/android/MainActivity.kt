@@ -2281,7 +2281,12 @@ class MainActivity : AppCompatActivity() {
             val detail = labels[RelayService.internetState().label]
             if (route.detail.text != detail) route.detail.text = detail
         }
-        content.addView(settingsGroup(connection, route, sharing, audio, notifications), space(top = 8))
+        val persian = resources.configuration.locales[0].language == "fa"
+        val tools = settingsRow(R.drawable.ic_devices, if (persian) "ابزارهای اشتراک‌گذاری" else "Sharing tools",
+            if (persian) "فایل، اعلان برنامه‌ها و صندوق صوتی" else "Files, app notifications and voicemail") {
+            startActivity(Intent(this, CompanionActivity::class.java))
+        }
+        content.addView(settingsGroup(connection, route, sharing, tools, audio, notifications), space(top = 8))
         val advanced = settingsRow(R.drawable.ic_settings, getString(R.string.ez_section_advanced),
             getString(R.string.ez_section_troubleshooting)) { showDetail(Detail.ADVANCED) }
         val save = settingsRow(R.drawable.ic_sender_audio_report, getString(R.string.s_report_save),

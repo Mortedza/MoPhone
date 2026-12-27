@@ -283,6 +283,8 @@ internal class ReceiverAudio(
                             concealment.gap()?.also { counters.concealedFrame() }
                         } else {
                             counters.decodedFrame()
+                            if (!tick.raw && onCalibrationSpeech == null && pending >= Opus.FRAME_SAMPLES / 2 &&
+                                buffer.trimQuiet(real, now)) continue
                             decodedAudio = true
                             concealment.audio(real)
                         }

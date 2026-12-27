@@ -109,6 +109,37 @@ struct AudioJitterCheck {
         _ = pull(&burst)
         precondition(burst.underruns == 1)
 
+        var drift = Jitter()
+        push(&drift, frames: 3)
+        for _ in 0..<15 {
+            _ = pull(&drift)
+            push(&drift, frames: 1)
+        }
+        push(&drift, frames: 1, level: 0.02)
+        precondition(drift.trims == 0)
+        push(&drift, frames: 1, level: 0)
+        precondition(drift.quietTrims == 1)
+        push(&drift, frames: 1, level: 0)
+        precondition(drift.quietTrims == 1)
+        precondition(pull(&drift, frames: 4).last == 0.02)
+
+        var variable = Jitter(coc: true)
+        push(&variable, frames: 4)
+        for index in 0..<18 {
+            variable.observeArrival(ms: UInt64(index * 40), paired: true, lost: false)
+            _ = pull(&variable)
+            push(&variable, frames: 1)
+        }
+        precondition(variable.jitterMs == 0)
+        variable.observeArrival(ms: 760, paired: true, lost: false)
+        push(&variable, frames: 1, level: 0)
+        precondition(variable.jitterMs == 40 && variable.quietTrims == 0)
+        for index in 1...14 { variable.observeArrival(ms: 760 + UInt64(index * 40), paired: true, lost: false) }
+        push(&variable, frames: 1, level: 0)
+        precondition(variable.quietTrims == 1)
+        variable.observeArrival(ms: 1_400, paired: true, lost: true)
+        precondition(variable.jitterMs == 80)
+
         var longCall = Jitter()
         push(&longCall, frames: 3)
         _ = pull(&longCall, frames: 3)

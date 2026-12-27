@@ -100,9 +100,39 @@ class AdaptiveSpeechPlaybackTest {
             buffer.offer(payload, 14L + index)
         }
         assertTrue(buffer.report().contains("target=60ms"))
+        // Reducing the target must not cut the next speech frame.
+        assertEquals(160L, number(buffer.next()))
         assertEquals(161L, number(buffer.next()))
-        assertEquals(162L, number(buffer.next()))
-        assertTrue(buffer.report().contains("trimmed=1"))
+        assertTrue(buffer.report().contains("trimmed=0"))
+    }
+
+    @Test fun trimOnlyVerifiedSilenceWithAContinuousReserve() {
+        val buffer = AdaptiveSpeechPlayback(false)
+        val pcm = ByteArray(app.ezcall.android.Opus.FRAME_BYTES)
+        repeat(4) { buffer.offer(payload, it.toLong(), receivedAt = it * 20L) }
+        assertEquals(0L, number(buffer.next(now = 60)))
+        pcm[pcm.lastIndex] = 1
+        assertTrue(!buffer.trimQuiet(pcm, 60))
+        pcm[pcm.lastIndex] = 0
+        assertTrue(!buffer.trimQuiet(pcm, 59))
+        assertTrue(buffer.trimQuiet(pcm, 60))
+        assertTrue(!buffer.trimQuiet(pcm, 61))
+        assertEquals(1L, number(buffer.next(now = 61)))
+        assertTrue(!buffer.trimQuiet(pcm, 400))
+        assertTrue(buffer.report().contains("quietTrims=1"))
+    }
+
+    @Test fun lateDeliveryProtectsReserveAndPairingIsNotJitter() {
+        val buffer = AdaptiveSpeechPlayback(false)
+        for ((i, ms) in listOf(0L, 20L, 40L, 90L).withIndex()) buffer.offer(payload, i.toLong(), ms)
+        assertEquals(0L, number(buffer.next(now = 90)))
+        assertFalse(buffer.trimQuiet(ByteArray(Opus.FRAME_BYTES), 90))
+        assertTrue(buffer.report().contains("jitterMs=30"))
+        val paired = AdaptiveSpeechPlayback(true)
+        repeat(5) { paired.offer(payload, it.toLong(), receivedAt = (it / 2) * 40L) }
+        assertEquals(0L, number(paired.next(now = 80)))
+        assertTrue(paired.report().contains("jitterMs=0"))
+        assertTrue(paired.trimQuiet(ByteArray(Opus.FRAME_BYTES), 80))
     }
 
     @Test fun backlogAndRoutePauseDiscardOldAudio() {

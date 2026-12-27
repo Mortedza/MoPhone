@@ -30,6 +30,10 @@ internal class AdaptiveSpeechPlayback(paired: Boolean) {
     private var concealed = 0
     private var late = 0
     private var trimmed = 0
+    private var quietTrims = 0
+    private var lastQuietTrim = Long.MIN_VALUE
+    private var lastArrival = Long.MIN_VALUE
+    private var jitterMs = 0L
     private var expired = 0
 
     private val capacity get() = if (rawMode) RAW_CAPACITY else OPUS_CAPACITY
@@ -50,6 +54,17 @@ internal class AdaptiveSpeechPlayback(paired: Boolean) {
             late++
             return true
         }
+        // Paired BLE packets have one arrival timestamp per two decoded frames.
+        val paired = opusMinimum == 4
+        if (!raw && (!paired || frame % 2 == 0L)) {
+            if (lastArrival != Long.MIN_VALUE && receivedAt >= lastArrival) {
+                val expected = if (paired) 40L else 20L
+                val deviation = kotlin.math.abs(receivedAt - lastArrival - expected)
+                jitterMs = maxOf(jitterMs * 7 / 8, minOf(80L, deviation))
+            }
+            lastArrival = receivedAt
+        }
+        if (!raw && lastOffered >= 0 && frame != lastOffered + 1) jitterMs = 80
         lastOffered = frame
         val overflow = frames.size >= capacity
         if (overflow) {
@@ -84,7 +99,8 @@ internal class AdaptiveSpeechPlayback(paired: Boolean) {
             if (target > minimum && ++steady == STEADY_FRAMES) {
                 target--
                 steady = 0
-                if (frames.size >= target && frames.first.number == nextNumber) {
+                // Opus packets must be decoded in order. Only shorten a verified quiet interval.
+                if (rawMode && frames.size >= target && frames.first.number == nextNumber) {
                     frames.removeFirst()
                     nextNumber++
                     trimmed++
@@ -106,6 +122,28 @@ internal class AdaptiveSpeechPlayback(paired: Boolean) {
         return null
     }
 
+    // Never discard an encoded packet just because the reserve shrank. The decoded
+    // PCM confirms a pause, and a continuous reserve must remain after the cut.
+    @Synchronized
+    fun trimQuiet(pcm: ByteArray, now: Long): Boolean {
+        if (rawMode || !primed || missing != 0 || jitterMs > 12 || frames.size < target ||
+            pcm.size != Opus.FRAME_BYTES || now < frames.first.receivedAt ||
+            now - frames.first.receivedAt < (target - 1) * OPUS_FRAME_MS ||
+            (lastQuietTrim != Long.MIN_VALUE && now - lastQuietTrim < 300L)) return false
+        var expected = nextNumber
+        for (frame in frames) if (frame.number != expected++) return false
+        var i = 0
+        while (i < pcm.size) {
+            val value = (pcm[i].toInt() and 255) or (pcm[i + 1].toInt() shl 8)
+            if (value !in -96..96) return false
+            i += 2
+        }
+        lastQuietTrim = now
+        quietTrims++
+        trimmed++
+        return true
+    }
+
     /** The next queued frame when its in-band FEC can recover the frame just returned as Missing. */
     @Synchronized
     fun fecPacket(): ByteArray? =
@@ -114,13 +152,16 @@ internal class AdaptiveSpeechPlayback(paired: Boolean) {
     @Synchronized
     fun clear() {
         frames.clear()
+        lastQuietTrim = Long.MIN_VALUE
+        lastArrival = Long.MIN_VALUE
+        jitterMs = 0
         primed = false
         missing = 0
         steady = 0
     }
 
     @Synchronized
-    fun report() = "Call playout: target=${target * if (rawMode) RAW_FRAME_MS else OPUS_FRAME_MS}ms shortGaps=$concealed refills=$rebuffered late=$late trimmed=$trimmed expired=$expired"
+    fun report() = "Call playout: target=${target * if (rawMode) RAW_FRAME_MS else OPUS_FRAME_MS}ms shortGaps=$concealed refills=$rebuffered late=$late trimmed=$trimmed quietTrims=$quietTrims jitterMs=$jitterMs expired=$expired"
 
     companion object {
         const val MAX_GAP = 2
