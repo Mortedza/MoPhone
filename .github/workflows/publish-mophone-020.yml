@@ -35,4 +35,4 @@ jobs:
           cp ios-build/MoPhone-0.2.0-2-unsigned.ipa release-files/
           cd release-files
           sha256sum *.apk *.ipa > SHA256SUMS
-          gh release upload v0.2.0 MoPhone-Sender-0.2.0-arm64.apk MoPhone-0.2.0-2-unsigned.ipa SHA256SUMS
+          gh release upload v0.2.0 MoPhone-Sender-0.2.0-arm64.apk MoPhone-0.2.0-2-unsigned.ipa SHA256SUMS --clobber
