@@ -147,6 +147,8 @@ jobs:
         run: |
           app="$RUNNER_TEMP/ezcallBuild/Build/Products/Release-iphoneos/ezcall.app"
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = MoPhone
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.mortedza.mophone
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = 0.1.0
           test "$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")" = EzcallAppIcon
           test "$(plutil -extract CFBundleURLTypes.0.CFBundleURLSchemes.0 raw "$app/Info.plist")" = com.mortedza.mophone.widget
           test "$(plutil -extract CFBundleURLTypes.1.CFBundleURLSchemes.0 raw "$app/Info.plist")" = im
@@ -219,6 +221,7 @@ jobs:
           retention-days: 14
 
       - name: Test pairing on an iPhone simulator
+        if: github.event_name != 'push'
         timeout-minutes: 30
         run: |
           udid=$(xcrun simctl list devices available --json | python3 -c '
@@ -236,21 +239,21 @@ jobs:
             -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone-ui.xcresult" \
             CODE_SIGN_IDENTITY=- test
       - name: Export Settings screenshots
-        if: always()
+        if: always() && github.event_name != 'push'
         run: |
           if [ -d "$RUNNER_TEMP/iphone-ui.xcresult" ]; then
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/iphone-ui.xcresult" \
               --output-path "$RUNNER_TEMP/settings-screenshots"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && github.event_name != 'push'
         with:
           name: settings-screenshots
           path: ${{ runner.temp }}/settings-screenshots/
           if-no-files-found: ignore
           retention-days: 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: failure() && github.event_name != 'push'
         with:
           name: iphone-ui-results
           path: ${{ runner.temp }}/iphone-ui.xcresult
