@@ -604,7 +604,7 @@ class CallAudioTest {
         assertEquals(45L, log.elapsedMs())
         log.add("Microphone capture started")
         assertEquals(
-            "EasyCall audio test · Receiver\n+25 ms  Playback ready\n+45 ms  Microphone capture started",
+            "MoPhone audio test · Receiver\n+25 ms  Playback ready\n+45 ms  Microphone capture started",
             log.text()
         )
     }

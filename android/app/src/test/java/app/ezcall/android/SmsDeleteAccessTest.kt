@@ -34,8 +34,8 @@ class SmsDeleteAccessTest {
     }
 
     @Test fun commandOnlyTargetsTheLocalSenderPackageAndItsUser() {
-        assertEquals("cmd appops set --user 10 app.ezcall.android WRITE_SMS allow",
-            SenderSmsInbox.deleteAccessCommand("app.ezcall.android", 1_012_345))
+        assertEquals("cmd appops set --user 10 com.mortedza.mophone.sender WRITE_SMS allow",
+            SenderSmsInbox.deleteAccessCommand("com.mortedza.mophone.sender", 1_012_345))
         assertThrows(IllegalArgumentException::class.java) {
             SenderSmsInbox.deleteAccessCommand("another.package", 1_012_345)
         }

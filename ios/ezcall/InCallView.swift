@@ -24,7 +24,7 @@ struct InCallView: View {
                         HStack(spacing: 6) {
                             Image("CallProviderIcon").renderingMode(.template)
                                 .resizable().frame(width: 18, height: 18)
-                            Text("ezcall Audio")
+                            Text("MoPhone Audio")
                             Text("·")
                             if relay.callReconnecting {
                                 Text("Reconnecting…")

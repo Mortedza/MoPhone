@@ -1495,7 +1495,7 @@ final class RelayController: NSObject, ObservableObject {
         guard vaultRead else { return false }
         guard !isPaired, !isPairing else { return false }
         guard let secret = RelayWire.pairingSecret(code) else {
-            feedback = "That code does not belong to ezcall."
+            feedback = "That code does not belong to MoPhone."
             return false
         }
         pendingSecret = secret
@@ -2122,7 +2122,7 @@ final class RelayController: NSObject, ObservableObject {
             return
         }
         guard status == .connected, canDial else {
-            report(status == .connected ? "Turn on Call control in ezcall on Android to call from iPhone."
+            report(status == .connected ? "Turn on Call control in MoPhone on Android to call from iPhone."
                 : "Connect to your Android to make calls.")
             return
         }
@@ -2820,7 +2820,7 @@ final class RelayController: NSObject, ObservableObject {
               call.managed == true || outgoingDial == nil,
               (handshake == .authenticated && callControl) || callReconnecting else { return false }
         guard canAnswerWithAudio(call) else {
-            report("Allow the microphone for ezcall in iPhone Settings to talk on calls.")
+            report("Allow the microphone for MoPhone in iPhone Settings to talk on calls.")
             return false
         }
         callMuted(false)
@@ -2837,7 +2837,7 @@ final class RelayController: NSObject, ObservableObject {
         if let call = managedCalls[id] ?? activeCall, !canAnswerWithAudio(call) {
             queuedAnswer = nil
             calls.ended(id, reason: .failed)
-            report("Allow the microphone for ezcall in iPhone Settings to talk on calls.")
+            report("Allow the microphone for MoPhone in iPhone Settings to talk on calls.")
             return
         }
         send(type: "call_answer", id: id.uuidString.lowercased())
@@ -5412,7 +5412,7 @@ final class RelayController: NSObject, ObservableObject {
         if session != nil, start.uplink, !uplink {
             // Confirming this route would silence the handset before the receiver can send speech.
             feedback = RelayMicrophonePermission.current == .granted
-                ? "Call audio unavailable" : "Allow the microphone for ezcall in iPhone Settings to talk on calls."
+                ? "Call audio unavailable" : "Allow the microphone for MoPhone in iPhone Settings to talk on calls."
             return
         }
         usedAudioKeys.record(keyDigest)
@@ -5527,7 +5527,7 @@ final class RelayController: NSObject, ObservableObject {
             if calls.audioActive { callAudioSession(true) }
             if start.uplink && !uplink {
                 feedback = RelayMicrophonePermission.current == .granted
-                    ? "Connecting…" : "Allow the microphone for ezcall in iPhone Settings to talk on calls."
+                    ? "Connecting…" : "Allow the microphone for MoPhone in iPhone Settings to talk on calls."
             } else if !start.uplink {
                 feedback = "Android couldn’t use the iPhone microphone for this call."
             }
@@ -6330,7 +6330,7 @@ final class RelayController: NSObject, ObservableObject {
             return
         }
         guard recordingSupported else {
-            recordingsError = ezText("Update ezcall on the Sending phone to see its call recordings.")
+            recordingsError = ezText("Update MoPhone on the Sending phone to see its call recordings.")
             recordingsLoading = false
             return
         }
@@ -6364,7 +6364,7 @@ final class RelayController: NSObject, ObservableObject {
             return
         }
         guard recordingSupported else {
-            recordingDownloadError = ezText("Update ezcall on the Sending phone to see its call recordings.")
+            recordingDownloadError = ezText("Update MoPhone on the Sending phone to see its call recordings.")
             recordingDownloadErrorID = meta.id
             return
         }
@@ -6895,7 +6895,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
         else {
             recordConnectionTest(.services, issue: .servicesFailed, error: error)
             if retryDiscovery(candidate, service: found) { return }
-            dropPeer("Android’s Bluetooth service didn’t match ezcall.")
+            dropPeer("Android’s Bluetooth service didn’t match MoPhone.")
             return
         }
         writeChannel = input

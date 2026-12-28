@@ -634,7 +634,7 @@ struct EzcallApp: App {
             return
         }
         guard relay.isPaired else {
-            showRedialFailure("Link your Android to ezcall, then try again.")
+            showRedialFailure("Link your Android to MoPhone, then try again.")
             return
         }
         pendingRedial = PendingRedial(number: number, deadline: ContinuousClock.now + .seconds(12))
@@ -654,7 +654,7 @@ struct EzcallApp: App {
             guard scenePhase == .active, UIApplication.shared.isProtectedDataAvailable else { return }
             guard relay.isPaired, setupComplete else {
                 pendingRedial = nil
-                showRedialFailure("Link your Android to ezcall, then try again.", fallbackNumber: redial.number)
+                showRedialFailure("Link your Android to MoPhone, then try again.", fallbackNumber: redial.number)
                 return
             }
         }
@@ -1176,7 +1176,7 @@ private struct PairView: View {
                 .padding(.top, 40)
 
                 VStack(alignment: .leading, spacing: 20) {
-                    step("1.circle.fill", "Open ezcall on your Android and tap **Start pairing**.")
+                    step("1.circle.fill", "Open MoPhone on your Android and tap **Start pairing**.")
                     step("2.circle.fill", "Choose what to share and tap **Show QR code**.")
                     step("3.circle.fill", "Keep both phones nearby while they connect.")
                 }
@@ -1275,7 +1275,7 @@ private struct SetupPermissionsView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(LocalizedStringKey(microphoneStep
                      ? "Allow the microphone so callers can hear you on calls you answer or place through your Android."
-                     : "ezcall can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting."))
+                     : "MoPhone can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting."))
                     .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
@@ -2963,7 +2963,7 @@ private struct RelaySettings: View {
                     Text(LocalizedStringKey(result))
                 }
                 if relay.status == .connected && !relay.incrementalSync {
-                    Text("Update ezcall on Android to enable automatic checks for missed messages and contact changes.")
+                    Text("Update MoPhone on Android to enable automatic checks for missed messages and contact changes.")
                 }
             }
 

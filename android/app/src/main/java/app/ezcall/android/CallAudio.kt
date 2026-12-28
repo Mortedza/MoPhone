@@ -156,7 +156,7 @@ internal class CallAudio(private val context: Context, private val events: Event
         endStream(null)
         val current = ensureLink(launch = true)
         if (current == null) {
-            events.onAudioStopped(attempt, "Call audio isn't running on Android. Set it up in ezcall on Android.", false)
+            events.onAudioStopped(attempt, "Call audio isn't running on Android. Set it up in MoPhone on Android.", false)
             return@post
         }
         val fastCapture = lanPcm
@@ -804,7 +804,7 @@ internal class CallAudio(private val context: Context, private val events: Event
         }
 
         internal fun rootLaunchCommand(apk: String, port: Int, token: ByteArray): String {
-            require(apk.matches(Regex("/data/app/(?:~~[A-Za-z0-9_=+-]+/)?app\\.ezcall\\.android-[A-Za-z0-9_=+-]+/base\\.apk")))
+            require(apk.matches(Regex("/data/app/(?:~~[A-Za-z0-9_=+-]+/)?com\\.mortedza\\.mophone\\.sender-[A-Za-z0-9_=+-]+/base\\.apk")))
             return "export PATH=/system/bin; [ \"\$(id -u)\" = 0 ] || exit 1; echo $ROOT_GRANTED; " +
                 launchCommand(apk, port, token, root = true)
         }

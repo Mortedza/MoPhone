@@ -29,13 +29,13 @@ class ShizukuAudioLauncherTest {
 
     @Test
     fun confinesRootLauncherToInstalledSenderAndAvoidsSharedLog() {
-        val apk = "/data/app/~~app=/app.ezcall.android-abc==/base.apk"
+        val apk = "/data/app/~~app=/com.mortedza.mophone.sender-abc==/base.apk"
         val token = ByteArray(32)
         assertThrows(IllegalArgumentException::class.java) {
             CallAudio.Setup.rootLaunchCommand("/data/local/tmp/base.apk", 25000, token)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            CallAudio.Setup.rootLaunchCommand(apk.replace("ezcall", "another"), 25000, token)
+            CallAudio.Setup.rootLaunchCommand(apk.replace("mophone", "another"), 25000, token)
         }
         val command = CallAudio.Setup.rootLaunchCommand(apk, 25000, token)
         assertTrue(command.contains("id -u"))
@@ -58,7 +58,7 @@ class ShizukuAudioLauncherTest {
 
     @Test
     fun validatesArgumentsBeforeBuildingPrivilegedCommand() {
-        val apk = "/data/app/~~app=/app.ezcall.android-abc==/base.apk"
+        val apk = "/data/app/~~app=/com.mortedza.mophone.sender-abc==/base.apk"
         val token = ByteArray(32)
         assertThrows(IllegalArgumentException::class.java) {
             CallAudio.Setup.launchCommand(apk, 1234, token)

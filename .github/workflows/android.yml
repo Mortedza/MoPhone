@@ -50,3 +50,6 @@ jobs:
           path: ${{ runner.temp }}/mophone-android/
           if-no-files-found: error
           retention-days: 14
+      - name: Test Sender logic
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest

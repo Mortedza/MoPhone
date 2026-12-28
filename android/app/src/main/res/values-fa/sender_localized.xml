@@ -119,7 +119,7 @@
     <string name="s_wireless_leave_open">در اشکال‌زدایی بی‌سیم، گزینهٔ جفت‌سازی با کد را باز کنید و همان پنجره را باز بگذارید.</string>
     <string name="s_wireless_code">کد شش‌رقمی</string>
     <string name="s_wireless_enter">وارد کردن کد</string>
-    <string name="s_sender_name">موفون فرستنده</string>
+    <string name="s_sender_name">MoPhone</string>
     <string name="s_relay_service_open">سرویس بلوتوث باز نشد.</string>
     <string name="s_relay_discovery_failed">جست‌وجوی بلوتوث ناموفق بود (خطای %1$d).</string>
     <string name="s_ok">باشه</string>

@@ -169,7 +169,7 @@ internal class SharedAlerts : NotificationListenerService() {
             return Reply(peer, sbn.packageName, sbn.key, SystemClock.elapsedRealtime() + 300_000, action, input)
         }
 
-        fun excluded(pkg: String) = pkg == "app.ezcall.android" || pkg == "app.ezcall.receiver" ||
+        fun excluded(pkg: String) = pkg == "com.mortedza.mophone.sender" || pkg == "app.ezcall.receiver" ||
             pkg == "android" || pkg == "com.android.systemui"
         fun shareable(flags: Int, visibility: Int, category: String?) =
             visibility != Notification.VISIBILITY_SECRET &&

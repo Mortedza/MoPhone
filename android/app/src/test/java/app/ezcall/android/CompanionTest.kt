@@ -16,7 +16,7 @@ class CompanionTest {
             assertFalse(SharedAlerts.shareable(flag, Notification.VISIBILITY_PRIVATE, null))
         }
         assertTrue(SharedAlerts.excluded("app.ezcall.receiver"))
-        assertTrue(SharedAlerts.excluded("app.ezcall.android"))
+        assertTrue(SharedAlerts.excluded("com.mortedza.mophone.sender"))
     }
 
     @Test fun greetingRequiresAudibleSpeechAndFinishesWithATone() {

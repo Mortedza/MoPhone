@@ -119,7 +119,7 @@
     <string name="s_wireless_leave_open">In Wireless debugging, open Pair device with pairing code and leave that window open.</string>
     <string name="s_wireless_code">Six-digit code</string>
     <string name="s_wireless_enter">Enter code</string>
-    <string name="s_sender_name">MoPhone Sender</string>
+    <string name="s_sender_name">MoPhone</string>
     <string name="s_relay_service_open">The Bluetooth service did not open.</string>
     <string name="s_relay_discovery_failed">Bluetooth discovery failed (%1$d).</string>
     <string name="s_ok">OK</string>
