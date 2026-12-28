@@ -2647,8 +2647,10 @@ private struct RelaySettings: View {
     @State private var sendingBugReport = false
     @State private var bugReportStatus: LocalizedStringKey?
     @State private var importingDeviceContacts = false
-    @State private var contactsAccess = CNContactStore.authorizationStatus(for: .contacts)
-    @State private var siriAccess = INPreferences.siriAuthorizationStatus()
+    // Query system permissions only when the Permissions page opens. In particular,
+    // a sideloaded app may not have every entitlement when the main Settings sheet appears.
+    @State private var contactsAccess: CNAuthorizationStatus = .notDetermined
+    @State private var siriAccess: INSiriAuthorizationStatus = .notDetermined
     @State private var permissionIssue: String?
 
     @AppStorage(EzcallLanguage.preference) private var language = EzcallLanguage.en

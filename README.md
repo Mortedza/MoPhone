@@ -2,15 +2,15 @@
 
 MoPhone connects an iPhone receiver to an Android sender over a paired local Bluetooth link. The Android phone owns the SIM cards; the iPhone shows calls, messages, contacts and the sender's SIM signal levels.
 
-Version **0.2.0** installs separately from EZcall. The iPhone app uses `com.mortedza.mophone`; the Android Sender uses `com.mortedza.mophone.sender`. Calls and SMS use the Android phone's default SIM. Internet relay and remote push wake-up are disabled in this release.
+MoPhone installs separately from EZcall. The iPhone app uses `com.mortedza.mophone`; the Android Sender uses `com.mortedza.mophone.sender`. Calls and SMS use the Android phone's default SIM. Internet relay and remote push wake-up are disabled in this release.
 
 ## Builds
 
-Download the official [MoPhone 0.2.0 release](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.0) for the iPhone IPA, Android ARM64 APK and SHA-256 checksums.
+Download the [MoPhone 0.2.1 iPhone fix](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.1) and the [MoPhone 0.2.0 Android Sender](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.0). Each release provides SHA-256 checksums.
 
 GitHub Actions builds two artifacts on pushes to `main`:
 
-- [Build MoPhone IPA](.github/workflows/ios-ipa.yml): `MoPhone-0.2.0-2-unsigned.ipa`. Sign this IPA with myud before installation. The IPA includes the iPhone app and its extensions. Siri Calling and SMS Code AutoFill require the corresponding capabilities in the signed app and AutoFill extension.
+- [Build MoPhone IPA](.github/workflows/ios-ipa.yml): `MoPhone-0.2.1-3-unsigned.ipa`. Sign this IPA with myud before installation. The IPA includes the iPhone app and its extensions. Siri Calling and SMS Code AutoFill require the corresponding capabilities in the signed app and AutoFill extension.
 - [Build MoPhone Android Sender](.github/workflows/android.yml): `MoPhone-Sender-0.2.0-arm64.apk`. The CI build is signed with a temporary debug key and is installable on ARM64 Android. Updating from 0.1.0 may require uninstalling the old app; a persistent private release key is needed for seamless future updates.
 
 Download the artifacts from the relevant run on the repository's [Actions page](https://github.com/Mortedza/MoPhone/actions). Each artifact includes a SHA-256 manifest. Only the iPhone Receiver and Android Sender are built for MoPhone.
