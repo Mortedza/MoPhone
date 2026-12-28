@@ -30,8 +30,11 @@ internal class SenderSim(context: Context) {
                         telephony?.createForSubscriptionId(id)?.signalStrength?.level
                     }.getOrNull() else null
                     val network = runCatching {
-                        telephony?.createForSubscriptionId(id)?.dataNetworkType
-                    }.getOrNull()?.takeIf { it > 0 }
+                        telephony?.createForSubscriptionId(id)?.let { sim ->
+                            sim.dataNetworkType.takeIf { it > 0 }
+                                ?: sim.voiceNetworkType.takeIf { it > 0 }
+                        }
+                    }.getOrNull()
                     result.put(JSONObject().put("slot", subscription.simSlotIndex + 1)
                         .put("signal", SenderNetwork.cellularSignalLevel(level))
                         .put("network", network))
