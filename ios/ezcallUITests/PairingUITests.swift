@@ -41,6 +41,18 @@ final class PairingUITests: XCTestCase {
 
 final class SettingsPreviewTests: XCTestCase {
     @MainActor
+    func testPermissionsPageOpensWithoutSigningCapabilities() {
+        let app = launch(seed: true)
+        openSettings(in: app)
+        let permissions = app.buttons["Permissions"].firstMatch
+        XCTAssertTrue(permissions.waitForExistence(timeout: 5))
+        permissions.tap()
+        XCTAssertTrue(app.navigationBars["Permissions"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "iPhone Contacts"))
+            .firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testStoreScreenshots() {
         let app = launch(seed: true, store: true)
         for tab in ["Calls", "Messages", "Contacts"] {

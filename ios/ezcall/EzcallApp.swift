@@ -2650,7 +2650,6 @@ private struct RelaySettings: View {
     // Query system permissions only when the Permissions page opens. In particular,
     // a sideloaded app may not have every entitlement when the main Settings sheet appears.
     @State private var contactsAccess: CNAuthorizationStatus = .notDetermined
-    @State private var siriAccess: INSiriAuthorizationStatus = .notDetermined
     @State private var permissionIssue: String?
 
     @AppStorage(EzcallLanguage.preference) private var language = EzcallLanguage.en
@@ -3108,24 +3107,9 @@ private struct RelaySettings: View {
                 Button { importingDeviceContacts = true } label: {
                     Label("Import Contacts to MoPhone", systemImage: "person.crop.circle.badge.plus")
                 }
-                Button {
-                    if siriAccess == .notDetermined {
-                        INPreferences.requestSiriAuthorization { result in
-                            Task { @MainActor in
-                                siriAccess = result
-                                if result != .authorized {
-                                    permissionIssue = language == .fa
-                                        ? "دسترسی Siri فعال نشد. تنظیمات Siri را بررسی کنید و هنگام امضای MoPhone در myud، قابلیت Siri را فعال کنید."
-                                        : "Siri access was not enabled. Check Siri settings and enable the Siri capability when signing MoPhone in myud."
-                                }
-                            }
-                        }
-                    } else {
-                        openSettings()
-                    }
-                } label: {
+                Button(action: openSettings) {
                     LabeledContent {
-                        Text(siriAccess == .authorized ? "Allowed" : "Off")
+                        Text("Open Settings")
                     } label: {
                         Label("Siri Calling", systemImage: "waveform")
                     }
@@ -3133,7 +3117,7 @@ private struct RelaySettings: View {
             }
             if #available(iOS 18.0, *) {
                 Section {
-                    PasscodeAutoFillPermission(relay: relay)
+                    PasscodeAutoFillPermission()
                 } footer: {
                     Text("Suggest recent SMS codes from the linked Android.")
                 }
@@ -3141,9 +3125,9 @@ private struct RelaySettings: View {
         }
         .navigationTitle("Permissions")
         .navigationBarTitleDisplayMode(.inline)
-        .task { refreshPermissionStates() }
+        .task { contactsAccess = CNContactStore.authorizationStatus(for: .contacts) }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { refreshPermissionStates() }
+            if phase == .active { contactsAccess = CNContactStore.authorizationStatus(for: .contacts) }
         }
         .alert("Permission unavailable", isPresented: Binding(
             get: { permissionIssue != nil },
@@ -3156,11 +3140,6 @@ private struct RelaySettings: View {
         .sheet(isPresented: $importingDeviceContacts) {
             ContactImportReview(relay: relay, target: .easyCall)
         }
-    }
-
-    private func refreshPermissionStates() {
-        contactsAccess = CNContactStore.authorizationStatus(for: .contacts)
-        siriAccess = INPreferences.siriAuthorizationStatus()
     }
 
     private var contactAccessLabel: String {
@@ -3190,45 +3169,17 @@ private struct RelaySettings: View {
 
 @available(iOS 18.0, *)
 private struct PasscodeAutoFillPermission: View {
-    @ObservedObject var relay: RelayController
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    @State private var enabled = false
-    @State private var requesting = false
-    @State private var issue: String?
 
     var body: some View {
         Button {
-            Task {
-                requesting = true
-                defer { requesting = false }
-                do {
-                    try await ASSettingsHelper.openVerificationCodeAppSettings()
-                } catch {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    issue = error.localizedDescription
-                }
-            }
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         } label: {
             LabeledContent {
-                Text(enabled ? "On" : "Off")
+                Text("Open Settings")
             } label: {
                 Label("SMS Code AutoFill", systemImage: "number.square")
             }
-        }
-        .disabled(requesting)
-        .alert("Permission unavailable", isPresented: Binding(
-            get: { issue != nil },
-            set: { if !$0 { issue = nil } }
-        )) {
-            Button("OK", role: .cancel) { issue = nil }
-        } message: {
-            Text(issue ?? "")
-        }
-        .task(id: scenePhase) {
-            guard scenePhase == .active else { return }
-            enabled = await ASCredentialIdentityStore.shared.state().isEnabled
-            if enabled { relay.refreshPasscodes() }
         }
     }
 }
