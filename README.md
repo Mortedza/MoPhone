@@ -6,6 +6,8 @@ Version **0.1.0** installs separately from EZcall. The iPhone app uses `com.mort
 
 ## Builds
 
+Download the official [MoPhone 0.1.0 release](https://github.com/Mortedza/MoPhone/releases/tag/v0.1.0) for the iPhone IPA, Android ARM64 APK and SHA-256 checksums.
+
 GitHub Actions builds two artifacts on pushes to `main`:
 
 - [Build MoPhone IPA](.github/workflows/ios-ipa.yml): `MoPhone-0.1.0-1-unsigned.ipa`. Sign this IPA with myud before installation. The IPA includes the iPhone app and its extensions.
