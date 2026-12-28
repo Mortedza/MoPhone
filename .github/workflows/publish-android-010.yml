@@ -17,7 +17,7 @@ jobs:
           run-id: 52344121947
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: release-artifact
-      - name: Verify the tested APK and publish a prerelease
+      - name: Verify and upload the tested APK to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: Mortedza/MoPhone
@@ -25,14 +25,4 @@ jobs:
           cd release-artifact
           sha256sum -c SHA256SUMS
           test -s MoPhone-Sender-0.1.0-arm64.apk
-          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
-          MoPhone 0.1.0 Android Sender for ARM64 phones. Pair locally over Bluetooth with the MoPhone iPhone receiver.
-
-          This test build is signed with the CI debug key. Its signing key is not retained for future releases, so an update may require uninstalling this build first. Back up or sync any needed app data before doing that. The iPhone IPA is built separately.
-          EOF
-          gh release create android-v0.1.0 \
-            MoPhone-Sender-0.1.0-arm64.apk SHA256SUMS \
-            --target c78a06fcc5f80c189258e91d23514515ebb32f3d \
-            --title 'MoPhone 0.1.0 Android Sender' \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --prerelease
+          gh release upload android-v0.1.0 MoPhone-Sender-0.1.0-arm64.apk SHA256SUMS
