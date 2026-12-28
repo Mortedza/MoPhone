@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>EasyCall</string>
+    <string>MoPhone</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -13,22 +13,22 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>EasyCall</string>
+    <string>MoPhone</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>app.xcall.relay.widget</string>
+            <string>com.mortedza.mophone.widget</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>app.xcall.relay.widget</string>
+                <string>com.mortedza.mophone.widget</string>
             </array>
         </dict>
         <dict>
             <key>CFBundleURLName</key>
-            <string>app.xcall.relay.messaging</string>
+            <string>com.mortedza.mophone.messaging</string>
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>im</string>
@@ -46,9 +46,9 @@
     <key>NSCameraUsageDescription</key>
     <string>Scan the pairing code on your Android.</string>
     <key>NSContactsUsageDescription</key>
-    <string>Show matching iPhone contacts, find people for Siri calls, and let you copy shared contacts to the EasyCall group.</string>
+    <string>Show matching iPhone contacts, find people for Siri calls, and let you copy shared contacts to the MoPhone group.</string>
     <key>NSFaceIDUsageDescription</key>
-    <string>Unlock EasyCall to view your messages, contacts and call history.</string>
+    <string>Unlock MoPhone to view your messages, contacts and call history.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Talk on calls that you answer or place through your Android.</string>
     <key>NSLocalNetworkUsageDescription</key>
@@ -80,7 +80,7 @@
             <array>
                 <dict>
                     <key>UISceneConfigurationName</key>
-                    <string>EasyCall CarPlay</string>
+                    <string>MoPhone CarPlay</string>
                     <key>UISceneClassName</key>
                     <string>CPTemplateApplicationScene</string>
                     <key>UISceneDelegateClassName</key>
@@ -98,7 +98,7 @@
     </array>
     <key>BGTaskSchedulerPermittedIdentifiers</key>
     <array>
-        <string>app.xcall.relay.refresh</string>
+        <string>com.mortedza.mophone.refresh</string>
     </array>
     <key>UILaunchScreen</key>
     <dict/>
@@ -115,8 +115,6 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
-    <key>EzcallReviewAppID</key>
-    <string>$(EZCALL_REVIEW_APP_ID)</string>
     <key>EzcallWidgetGroup</key>
     <string>group.$(EZCALL_BUNDLE_IDENTIFIER)</string>
 </dict>

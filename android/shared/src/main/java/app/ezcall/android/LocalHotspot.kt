@@ -172,7 +172,7 @@ internal object HotspotPolicy {
         val password = buildString(24) {
             repeat(24) { append(alphabet[random.nextInt(alphabet.length)]) }
         }
-        return HotspotCredentials("EZcall-$suffix", password, security)
+        return HotspotCredentials("MoPhone-$suffix", password, security)
     }
 
     private fun randomBytes(random: SecureRandom, count: Int) = ByteArray(count).also(random::nextBytes)

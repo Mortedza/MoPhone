@@ -10,9 +10,32 @@ import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import org.json.JSONArray
+import org.json.JSONObject
 
 @SuppressLint("MissingPermission")
 internal class SenderSim(context: Context) {
+    companion object {
+        fun signalLines(context: Context): JSONArray {
+            val result = JSONArray()
+            if (!context.hasPermission(permission.READ_PHONE_STATE)) return result
+            val subscriptions = runCatching {
+                context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList.orEmpty()
+            }.getOrDefault(emptyList())
+            val telephony = context.getSystemService(TelephonyManager::class.java)
+            subscriptions.asSequence().filter { it.simSlotIndex >= 0 }.sortedBy { it.simSlotIndex }
+                .take(8).forEach { subscription ->
+                    val id = SimRoutes.subscriptionID(subscription.subscriptionId) ?: return@forEach
+                    val level = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) runCatching {
+                        telephony?.createForSubscriptionId(id)?.signalStrength?.level
+                    }.getOrNull() else null
+                    result.put(JSONObject().put("slot", subscription.simSlotIndex + 1)
+                        .put("signal", SenderNetwork.cellularSignalLevel(level)))
+                }
+            return result
+        }
+    }
+
     private val preferences = context.getSharedPreferences("sender_sim", Context.MODE_PRIVATE)
     val configured = SimRoutes.subscriptionID(preferences.getInt("subscription", -1))
     private val subscriptions = if (context.hasPermission(permission.READ_PHONE_STATE)) runCatching {

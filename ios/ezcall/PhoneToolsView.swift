@@ -182,7 +182,7 @@ struct PhoneToolsView: View {
             Button(receiverText("Connect")) { Task { await tunnel.connect(relay: relay) } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(receiverText("EasyCall sends internet traffic and DNS through an encrypted tunnel to the paired sender and its VPN. The sender can see destinations. EasyCall does not store browsing history. This may replace an existing VPN."))
+            Text(receiverText("MoPhone sends internet traffic and DNS through an encrypted tunnel to the paired sender and its VPN. The sender can see destinations. MoPhone does not store browsing history. This may replace an existing VPN."))
         }
         .alert("Change network setting?", isPresented: Binding(
             get: { confirmation != nil },
@@ -333,7 +333,7 @@ struct PhoneToolsView: View {
                     Button(receiverText("Connect to Sender VPN")) { confirmTunnel = true }
                     if tunnel.failed { Text(receiverText("Check the hotspot and VPN permission, then retry.")).foregroundStyle(.secondary) }
                 } else {
-                    Text(receiverText("Connect a VPN on the sender that includes EasyCall."))
+                    Text(receiverText("Connect a VPN on the sender that includes MoPhone."))
                 }
             } else if relay.senderStatus?.vpn_allowed == true {
                 if let host = relay.senderStatus?.vpn_host, LanAudio.isLocalAddress(host),

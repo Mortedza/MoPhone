@@ -67,7 +67,7 @@ internal class AudioTestLog(private val role: String, val testID: String? = null
     val bleUplinkQueue = BleAudioQueueDelay()
 
     @Synchronized
-    fun text(title: String = "EasyCall audio test · $role") = buildString {
+    fun text(title: String = "MoPhone audio test · $role") = buildString {
         appendLine(title)
         testID?.let { appendLine("Test ID: $it") }
         if (device.isNotEmpty()) appendLine(device)

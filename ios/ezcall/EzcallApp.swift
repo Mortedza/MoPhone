@@ -67,8 +67,8 @@ private struct RelayWindow<Content: View>: View {
 @main
 @MainActor
 struct EzcallApp: App {
-    private static let refreshID = "app.xcall.relay.refresh"
-    private static let navigation = Logger(subsystem: "app.xcall.relay", category: "Navigation")
+    private static let refreshID = "com.mortedza.mophone.refresh"
+    private static let navigation = Logger(subsystem: "com.mortedza.mophone", category: "Navigation")
     @UIApplicationDelegateAdaptor(EzcallDelegate.self) private var appDelegate
     @StateObject private var relay = RelayController.shared
     @State private var settings = false
@@ -541,15 +541,6 @@ struct EzcallApp: App {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityLabel("Inbox")
         } else if relay.isPaired ? setupComplete : relay.hasLocalInbox {
             VStack(spacing: 0) {
-                if relay.liveStatusActive {
-                    Button(action: openSettings) {
-                        RelayStatusBadge(state: relay.liveStatusState)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
                 if let call = relay.phoneCall, call.id == minimizedCall,
                    !relay.systemCallUIIDs.contains(call.id) { ongoingBar(call) }
                 IncomingSMSReply(relay: relay)
@@ -1774,14 +1765,11 @@ private struct KeypadView: View {
     @State private var contactRevision = 0
     @State private var number = ""
     @State private var lastDialed = ""
-    @State private var sim: Int?
-    @AppStorage(RelaySIMRoutes.alwaysAskPreference) private var alwaysAskSIM = false
     @State private var tones = KeypadTones()
     @State private var keypadHaptics = UISelectionFeedbackGenerator()
     @State private var showingMatches = false
     @State private var enteredPlus = false
     @State private var contactAction: ContactAction?
-    @State private var carrierSIM: Int?
     @State private var showsCarrierResult = false
     @State private var carrierProblem: LocalizedStringKey?
 
@@ -1806,7 +1794,6 @@ private struct KeypadView: View {
     }
 
     private var carrierLine: PhoneToolsStatus.Line? {
-        if let selected = carrierSIM ?? sim { return carrierLines.first { $0.id == selected } }
         let preferred = relay.senderStatus?.sim_routes?.defaultLine(calls: true)
         return carrierLines.first { $0.id == preferred } ?? (carrierLines.count == 1 ? carrierLines.first : nil)
     }
@@ -1820,7 +1807,6 @@ private struct KeypadView: View {
                     if landscape {
                         HStack(alignment: .center, spacing: 12) {
                             VStack(spacing: 6) {
-                                lineSelector
                                 display
                                 carrierResponse
                                 HStack(spacing: 5) {
@@ -1838,9 +1824,6 @@ private struct KeypadView: View {
                     } else {
                         let key = Self.keySize(for: keypadSpace)
                         VStack(spacing: 0) {
-                            lineSelector
-                                .frame(maxWidth: key * 3.72, minHeight: 44, alignment: .leading)
-                                .padding(.top, 8)
                             Spacer(minLength: 16)
                             display
                             carrierResponse
@@ -1888,7 +1871,7 @@ private struct KeypadView: View {
                         showingMatches = false
                     } label: {
                         HStack(spacing: 12) {
-                            Avatar(name: match.name, size: 36)
+                            Avatar(name: match.name, size: 36, moPhoneGradient: true)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(match.name).foregroundStyle(.primary)
                             phoneNumberText(match.number).font(.subheadline).foregroundStyle(.secondary)
@@ -1934,34 +1917,6 @@ private struct KeypadView: View {
         let byWidth = (min(size.width, 400) - 64) / 3.72
         let byHeight = (size.height - 185) / 5.8
         return max(52, min(76, byWidth, byHeight))
-    }
-
-    @ViewBuilder private var lineSelector: some View {
-        if !isCarrierMode {
-            if !alwaysAskSIM { SimLinePicker(routes: relay.senderStatus?.sim_routes, calls: true, selected: $sim) }
-            if let routes = relay.senderStatus?.sim_routes, !routes.canUseCallDefault, routes.available(calls: true).isEmpty {
-                Text("Set the default calling SIM in Settings on the sending Android phone.")
-                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            }
-        } else if relay.carrierSession == nil, !carrierLines.isEmpty {
-            Menu {
-                ForEach(carrierLines) { line in
-                    Button(line.label) {
-                        carrierSIM = line.id
-                        carrierProblem = nil
-                    }
-                }
-            } label: {
-                Label(carrierLine?.label ?? ezText("Choose SIM"), systemImage: "simcard")
-                    .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-                    .capsuleGlass()
-            }
-            .accessibilityLabel("Choose SIM")
-            .accessibilityValue(carrierLine?.label ?? "")
-            .disabled(carrierBusy)
-        }
     }
 
     @ViewBuilder private var carrierResponse: some View {
@@ -2235,7 +2190,7 @@ private struct KeypadView: View {
             return
         }
         lastDialed = number
-        relay.dial(number, sim: alwaysAskSIM ? nil : sim, sceneID: sceneID)
+        relay.dial(number, sceneID: sceneID)
     }
 
     private func applyPasted(_ value: String) {
@@ -2276,7 +2231,7 @@ private struct KeypadView: View {
             entry = CarrierEntry(sim: line.id, interactive: line.menu == true)
         } else {
             carrierProblem = carrierLines.isEmpty
-                ? "No active SIMs are available." : "Choose SIM"
+                ? "No active SIMs are available." : "Set the default calling SIM on the sending Android phone."
             return
         }
         guard let command = entry.command(for: number) else {
@@ -2471,7 +2426,7 @@ private struct ContactsView: View {
             selectedContact = ContactRoute(id: contact.id)
         } label: {
             HStack(spacing: 14) {
-                Avatar(name: contact.name, size: 46, photo: contact.photo)
+                Avatar(name: contact.name, size: 46, photo: contact.photo, moPhoneGradient: true)
                 Text(contact.name.isEmpty ? ezText("No Name") : contact.name)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if isFavorite(contact) {
@@ -2682,7 +2637,6 @@ private struct RelaySettings: View {
     @ObservedObject var relay: RelayController
     @Binding var phoneToolDestination: PhoneToolDestination?
     @AppStorage(SMSAlertTone.preference) private var smsAlertTone = SMSAlertTone.system
-    @AppStorage(RelaySIMRoutes.alwaysAskPreference) private var alwaysAskSIM = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var confirmForget = false
@@ -2754,7 +2708,7 @@ private struct RelaySettings: View {
                 } label: {
                     settingsLabel("Permissions", systemImage: "hand.raised")
                 }
-                Link(destination: URL(string: "https://ehsatn.github.io/EZcall/privacy.html")!) {
+                Link(destination: URL(string: "https://github.com/Mortedza/MoPhone/blob/main/docs/privacy.html")!) {
                     Label(language == .fa ? "حریم خصوصی" : "Privacy Policy", systemImage: "lock.shield")
                 }
                 Button { confirmBugReport = true } label: {
@@ -2784,7 +2738,7 @@ private struct RelaySettings: View {
                         }
                     }
                 } message: {
-                    Text("Send your phone model, software versions, recent connection events and, when available, audio diagnostics from your last call to EasyCall?")
+                    Text("Send your phone model, software versions, recent connection events and, when available, audio diagnostics from your last call to MoPhone?")
                 }
                 if let bugReportStatus { Text(bugReportStatus).font(.footnote).foregroundStyle(.secondary) }
                 EzcallLanguagePicker()
@@ -2846,18 +2800,6 @@ private struct RelaySettings: View {
         Form {
             Section {
                 LabeledContent("Status") { Text(LocalizedStringKey(relay.status.title)) }
-                NavigationLink {
-                    InternetSettings(relay: relay)
-                } label: {
-                    Label {
-                        VStack(alignment: .leading) {
-                            Text("Internet connection")
-                            if relay.status == .connected {
-                                Text(LocalizedStringKey(relay.internetRouteLabel)).font(.footnote).foregroundStyle(.secondary)
-                            }
-                        }
-                    } icon: { Image(systemName: "globe") }
-                }
                 if relay.status == .denied {
                     Button(action: openSettings) {
                         Label("Allow Bluetooth in Settings", systemImage: "gearshape")
@@ -2944,7 +2886,7 @@ private struct RelaySettings: View {
                     .alert("Live Activities Unavailable", isPresented: $showLiveStatusError) {
                         Button("OK", role: .cancel) {}
                     } message: {
-                        Text("Allow Live Activities for EasyCall in iPhone Settings and try again.")
+                        Text("Allow Live Activities for MoPhone in iPhone Settings and try again.")
                     }
                 }
             }
@@ -2981,11 +2923,6 @@ private struct RelaySettings: View {
                 }
             } footer: {
                 Text("Set up call control and audio on Android.")
-            }
-            Section {
-                Toggle("Always Ask for SIM", isOn: $alwaysAskSIM)
-            } footer: {
-                Text("Choose a SIM for each call when more than one line can place calls.")
             }
             Section {
                 NavigationLink {
@@ -3143,7 +3080,7 @@ private struct RelaySettings: View {
                     Label("iPhone Contacts", systemImage: "person.crop.circle")
                 }
                 Button { importingDeviceContacts = true } label: {
-                    Label("Import Contacts to EasyCall", systemImage: "person.crop.circle.badge.plus")
+                    Label("Import Contacts to MoPhone", systemImage: "person.crop.circle.badge.plus")
                 }
                 Button {
                     if INPreferences.siriAuthorizationStatus() == .notDetermined {
@@ -3284,7 +3221,7 @@ private struct AppReviewLink: View {
         if let url = Self.reviewURL {
             Link(destination: url) { Label("Rate and Review", systemImage: "star") }
         } else {
-            Link(destination: URL(string: "https://github.com/ehsatn/EZcall/issues")!) {
+            Link(destination: URL(string: "https://github.com/Mortedza/MoPhone/issues")!) {
                 Label("Send Feedback", systemImage: "text.bubble")
             }
         }
@@ -3307,13 +3244,13 @@ private struct RequiredUpdateView: View {
                     Text("Update Required")
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text("Install the latest beta to keep using EasyCall.")
+                    Text("Install the latest beta to keep using MoPhone.")
                         .foregroundStyle(.secondary)
 
-                    ProminentButton(title: "Update in App Store") {
+                    ProminentButton(title: "Get Latest MoPhone") {
                         openURL(IOSUpdatePolicy.appStoreURL)
                     }
-                    Text("Open the App Store to get the latest version of EasyCall.")
+                    Text("Get the latest version of MoPhone from the project releases.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

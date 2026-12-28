@@ -12,5 +12,5 @@
     <string name="vpn_help">یک گوشی جفت‌شده را در هات‌اسپات مطمئن انتخاب کنید.</string>
     <string name="vpn_required">ابتدا یک گوشی را جفت کنید یا اتصالش را از حالت توقف خارج کنید.</string>
     <string name="vpn_choose">انتخاب گیرنده</string>
-    <string name="vpn_granted">برای %1$s تا زمان لغو فعال است. در VPN به ایزی‌کال و شبکهٔ محلی دسترسی بدهید و از گیرنده وصل شوید.</string>
+    <string name="vpn_granted">برای %1$s تا زمان لغو فعال است. در VPN به موفون و شبکهٔ محلی دسترسی بدهید و از گیرنده وصل شوید.</string>
 </resources>

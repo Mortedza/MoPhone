@@ -80,7 +80,7 @@ struct RecordingsView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else if !relay.recordingSupported {
-                    Text("Enable access for this device under Recordings on the Sending phone. Update EZcall if the option is missing.")
+                    Text("Enable access for this device under Recordings on the Sending phone. Update MoPhone if the option is missing.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

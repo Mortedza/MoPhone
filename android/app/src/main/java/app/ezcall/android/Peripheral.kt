@@ -540,7 +540,7 @@ internal class Peripheral(
 
     private val internet = mutableMapOf<String, Remote>()
     private var allowed = emptyList<ReceiverCredential>()
-    private var stoppedInternet = false
+    private var stoppedInternet = true // MoPhone 0.1.0 uses local Bluetooth only.
     private val checkInternet = Runnable { checkRemote() }
 
     fun internetPath() = internet.values.singleOrNull { it.link != null }?.rtc?.pathInfo()

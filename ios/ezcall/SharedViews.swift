@@ -141,6 +141,7 @@ struct Avatar: View {
     let name: String?
     var size: CGFloat = 40
     var photo: String? = nil
+    var moPhoneGradient = false
 
     @ViewBuilder var body: some View {
         let blue = Color(uiColor: .systemBlue)
@@ -155,13 +156,19 @@ struct Avatar: View {
                     .font(.system(size: size * 0.5))
             }
         }
-        .foregroundStyle(blue)
+        .foregroundStyle(moPhoneGradient ? Color.white : blue)
         .frame(width: size, height: size)
         .accessibilityHidden(true)
 
         if let photo, let image = contactPicture(photo) {
             Image(uiImage: image).resizable().scaledToFill().frame(width: size, height: size)
                 .clipShape(Circle()).accessibilityHidden(true)
+        } else if moPhoneGradient {
+            label.background(
+                LinearGradient(colors: [Color(red: 0.62, green: 0.78, blue: 0.94),
+                                        Color(red: 0.45, green: 0.49, blue: 0.72)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: Circle())
         } else if #available(iOS 26, *) {
             label.glassEffect(.regular.tint(blue.opacity(0.20)), in: Circle())
         } else {
@@ -207,7 +214,8 @@ struct ContactCard: View {
         List {
             Section {
                 VStack(spacing: 10) {
-                    Avatar(name: name, size: 176, photo: numbers.first.flatMap { relay.photo(for: $0) })
+                    Avatar(name: name, size: 176, photo: numbers.first.flatMap { relay.photo(for: $0) },
+                           moPhoneGradient: true)
                         .overlay {
                             Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1)
                         }

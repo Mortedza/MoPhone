@@ -34,7 +34,7 @@ struct DialLinkCheck {
             ("im:alice@example.com%0A", nil),
             ("sms:123", nil),
             ("tel:123", nil),
-            ("app.xcall.relay.widget://messages", nil)
+            ("com.mortedza.mophone.widget://messages", nil)
         ]
         for (link, expected) in messages {
             precondition(URL(string: link).flatMap(DialLink.messageRecipient(from:)) == expected, link)

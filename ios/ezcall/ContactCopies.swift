@@ -44,7 +44,7 @@ final class ContactCopies: ObservableObject {
         if enabled { reconcile(contacts) }
     }
 
-    /// Identifiers of the contacts EasyCall created in the EasyCall group. Lists of iPhone contacts leave these
+    /// Identifiers of the contacts MoPhone created in the MoPhone group. Lists of iPhone contacts leave these
     /// out so copies aren't imported back. Older copies also carry an `x-easycall-managed:` URL.
     nonisolated static func managedContactIdentifiers() -> Set<String> {
         ContactCopyStore.managedIdentifiers()
@@ -71,7 +71,7 @@ private actor ContactCopyStore {
     /// ledger only, and the marker is removed from older copies the next time they're reconciled.
     private static let markerPrefix = "x-easycall-managed:"
     private let store = CNContactStore()
-    private static var ledgerFile: URL { URL.applicationSupportDirectory.appending(path: "EasyCallContactCopies.json") }
+    private static var ledgerFile: URL { URL.applicationSupportDirectory.appending(path: "MoPhoneContactCopies.json") }
     private var file: URL { Self.ledgerFile }
 
     private struct Entry: Codable {
@@ -111,7 +111,7 @@ private actor ContactCopyStore {
             case .clean, .apply: break
             }
 
-            // Advance the token only after recording which raw rows were changed outside EasyCall.
+            // Advance the token only after recording which raw rows were changed outside MoPhone.
             guard let before = store.currentHistoryToken else { throw Failure.unverifiableHistory }
             var changed = Set<String>()
             if !ledger.entries.isEmpty {
@@ -160,7 +160,7 @@ private actor ContactCopyStore {
                     // The copy was never saved; copy it again.
                     ledger.entries.removeValue(forKey: key)
                 } else {
-                    // Missing, moved out of the group or edited outside EasyCall: leave it to the person.
+                    // Missing, moved out of the group or edited outside MoPhone: leave it to the person.
                     ledger.suppressed.insert(key)
                     ledger.entries.removeValue(forKey: key)
                 }
@@ -211,7 +211,7 @@ private actor ContactCopyStore {
             let local = try store.containers(matching: nil).first { $0.type == .local }
             let container = local?.identifier ?? store.defaultContainerIdentifier()
             let created = CNMutableGroup()
-            created.name = "EasyCall"
+            created.name = "MoPhone"
             let request = CNSaveRequest()
             request.transactionAuthor = Self.author
             request.add(created, toContainerWithIdentifier: container)

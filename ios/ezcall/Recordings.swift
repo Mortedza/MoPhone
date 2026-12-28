@@ -50,7 +50,7 @@ enum RecordingVault {
     private static var query: [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "app.xcall.relay.recordings",
+            kSecAttrService as String: "com.mortedza.mophone.recordings",
             kSecAttrAccount as String: "vault-key"
         ]
     }
@@ -112,7 +112,7 @@ enum RecordingVault {
 /// synchronous `appendImport`, `finishImport`, `abortImport` or `openReader` helpers from the main thread.
 final class RecordingStore: @unchecked Sendable {
     static let shared = RecordingStore()
-    static let changedNotification = Notification.Name("app.xcall.relay.recordings.changed")
+    static let changedNotification = Notification.Name("com.mortedza.mophone.recordings.changed")
 
     enum Issue: Error, Equatable, Sendable {
         case corruptIndex
@@ -156,7 +156,7 @@ final class RecordingStore: @unchecked Sendable {
         case unavailable
     }
 
-    private let queue = DispatchQueue(label: "app.xcall.relay.recordings.store", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.mortedza.mophone.recordings.store", qos: .userInitiated)
 
     private init() {}
 
@@ -600,7 +600,7 @@ final class RecordingLanClient: @unchecked Sendable {
     private let onFinished: @Sendable (Bool) -> Void
     private let monitors = [NWPathMonitor(), NWPathMonitor(requiredInterfaceType: .wifi),
                             NWPathMonitor(requiredInterfaceType: .other)]
-    private let queue = DispatchQueue(label: "app.xcall.relay.recording-lan", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.mortedza.mophone.recording-lan", qos: .userInitiated)
     private var pendingPaths: Int
     private var tried = Set<String>()
     private var peers: [Peer] = []

@@ -32,6 +32,13 @@ struct RelayStatusBadge: View {
             .accessibilityLabel(connection)
     }
 
+    var islandConnectionIcon: some View {
+        Image(systemName: state.isConnected ? "link" : "link.slash")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(state.isConnected ? Color.green : Color.secondary)
+            .accessibilityLabel(connection)
+    }
+
     var connection: Text {
         state.isConnected ? Text("Connected") : Text("Disconnected")
     }

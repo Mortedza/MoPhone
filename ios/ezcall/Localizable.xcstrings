@@ -51,11 +51,11 @@
     "Deselect All": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "لغو انتخاب همه"}}}},
     "No Contacts to Import": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مخاطبی برای وارد کردن نیست"}}}},
     "Choose Contacts Manually": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "انتخاب دستی مخاطبان"}}}},
-    "EasyCall keeps the selected contacts on this device.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ایزی‌کال مخاطبان انتخاب‌شده را در همین دستگاه نگه می‌دارد."}}}},
+    "MoPhone keeps the selected contacts on this device.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "موفون مخاطبان انتخاب‌شده را در همین دستگاه نگه می‌دارد."}}}},
     "Always Ask for SIM": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "همیشه برای سیم‌کارت بپرس"}}}},
     "Choose a SIM for each call when more than one line can place calls.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "وقتی بیش از یک خط برای تماس در دسترس است، برای هر تماس سیم‌کارت را انتخاب کنید."}}}},
-    "Choose the SIM in EasyCall to continue.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای ادامه، سیم‌کارت را در ایزی‌کال انتخاب کنید."}}}},
-    "Open EasyCall to choose the SIM for this call.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای انتخاب سیم‌کارت این تماس، ایزی‌کال را باز کنید."}}}},
+    "Choose the SIM in MoPhone to continue.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای ادامه، سیم‌کارت را در موفون انتخاب کنید."}}}},
+    "Open MoPhone to choose the SIM for this call.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای انتخاب سیم‌کارت این تماس، موفون را باز کنید."}}}},
     "End this call on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "این تماس را در اندروید پایان دهید."}}}},
     "Schedule SMS": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "زمان‌بندی پیامک"}}}},
     "Scheduled SMS": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "پیامک‌های زمان‌بندی‌شده"}}}},
@@ -306,7 +306,7 @@
         }
       }
     },
-    "Import Contacts to EasyCall": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "وارد کردن مخاطبان به ایزی‌کال"}}}},
+    "Import Contacts to MoPhone": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "وارد کردن مخاطبان به موفون"}}}},
     "Contacts Imported": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مخاطبان وارد شدند"}}}},
     "SMS Code AutoFill": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "پر کردن خودکار کد پیامک"}}}},
     "Suggest recent SMS codes from the linked Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کدهای پیامکی اخیر گوشی اندرویدی متصل را پیشنهاد می‌دهد."}}}},
@@ -315,7 +315,7 @@
     "Sync Now": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "همگام‌سازی"}}}},
     "Set up call control and audio on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کنترل و صدای تماس را روی اندروید تنظیم کنید."}}}},
     "SMS previews follow your iPhone’s Show Previews setting.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "پیش‌نمایش پیامک تابع تنظیم Show Previews آیفون است."}}}},
-    "Copies appear in the EasyCall group. Turning this off removes copies EasyCall manages. Requires contact sharing on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کپی‌ها در گروه ایزی‌کال قرار می‌گیرند. با خاموش کردن این گزینه، کپی‌های تحت مدیریت ایزی‌کال حذف می‌شوند. اشتراک مخاطبان در اندروید باید فعال باشد."}}}},
+    "Copies appear in the MoPhone group. Turning this off removes copies MoPhone manages. Requires contact sharing on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کپی‌ها در گروه موفون قرار می‌گیرند. با خاموش کردن این گزینه، کپی‌های تحت مدیریت موفون حذف می‌شوند. اشتراک مخاطبان در اندروید باید فعال باشد."}}}},
     "Use Messages for Email Addresses": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای آدرس ایمیل از Messages استفاده کنید"}}}},
     "Link Your Android to Send SMS": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای ارسال پیامک، گوشی اندروید را وصل کنید"}}}},
     "Open Messages": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "باز کردن Messages"}}}},
@@ -323,9 +323,9 @@
     "Internet sharing requires hotspot, mobile data, and Wi-Fi controls on the sending phone.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "اشتراک اینترنت به کنترل هات‌اسپات، دیتای موبایل و وای‌فای در گوشی فرستنده نیاز دارد."}}}},
     "Declined": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ردشده"}}}},
     "Blocked": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مسدودشده"}}}},
-    "Open EasyCall to continue this call using the Android phone for audio.": {
+    "Open MoPhone to continue this call using the Android phone for audio.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "برای ادامهٔ تماس با صدای گوشی اندرویدی، ایزی‌کال را باز کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "برای ادامهٔ تماس با صدای گوشی اندرویدی، موفون را باز کنید." } }
       }
     },
     "Call Audio Unavailable": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "صدای تماس در دسترس نیست"}}}},
@@ -333,7 +333,7 @@
     "Call Audio isn’t ready. You may not hear the call on this iPhone. Use the sending Android phone for audio.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "صدای تماس آماده نیست و ممکن است صدا را روی این آیفون نشنوید. برای مکالمه از گوشی اندرویدی فرستنده استفاده کنید."}}}},
     "Set the default calling SIM in Settings on the sending Android phone.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "سیم‌کارت پیش‌فرض تماس را در تنظیمات گوشی اندرویدی فرستنده انتخاب کنید."}}}},
     "Choose an available SIM, or set the default calling SIM in Android Settings.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "یک سیم‌کارت در دسترس انتخاب کنید یا سیم‌کارت پیش‌فرض تماس را در تنظیمات اندروید تعیین کنید."}}}},
-    "Confirm the call in EasyCall. You may need to use the Android phone for audio.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تماس را در ایزی‌کال تأیید کنید. شاید برای مکالمه لازم باشد از گوشی اندرویدی استفاده کنید."}}}},
+    "Confirm the call in MoPhone. You may need to use the Android phone for audio.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تماس را در موفون تأیید کنید. شاید برای مکالمه لازم باشد از گوشی اندرویدی استفاده کنید."}}}},
     "Outgoing": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "خروجی"}}}},
     "Missed": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "بی‌پاسخ"}}}},
     "SIM cards": {
@@ -361,12 +361,12 @@
         "fa": { "stringUnit": { "state": "translated", "value": "پشتیبانی" } }
       }
     },
-    "Enable Two-way Call Audio in EasyCall on the sending Android to make calls.": {
+    "Enable Two-way Call Audio in MoPhone on the sending Android to make calls.": {
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای تماس گرفتن، صدای دوطرفهٔ تماس را در ایزی‌کال روی گوشی فرستندهٔ اندروید فعال کنید."
+            "value": "برای تماس گرفتن، صدای دوطرفهٔ تماس را در موفون روی گوشی فرستندهٔ اندروید فعال کنید."
           }
         }
       }
@@ -503,8 +503,8 @@
     "Waiting for the sending phone…": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "در انتظار پاسخ گوشی فرستنده…" } } }
     },
-    "Update ezcall on the sending phone to use Phone Tools.": {
-      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای استفاده از ابزارهای گوشی، ایزی‌کال را در گوشی فرستنده به‌روز کنید." } } }
+    "Update MoPhone on the sending phone to use Phone Tools.": {
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای استفاده از ابزارهای گوشی، موفون را در گوشی فرستنده به‌روز کنید." } } }
     },
     "Connect to the sending phone to use these tools.": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای استفاده از این ابزارها به گوشی فرستنده وصل شوید." } } }
@@ -608,8 +608,8 @@
     "This change may interrupt the link to your sending phone.": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "این تغییر ممکن است ارتباط با گوشی فرستنده را قطع کند." } } }
     },
-    "ezcall will try to keep Bluetooth on. If the link isn’t confirmed, Android will try to turn off airplane mode after 45 seconds.": {
-      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "ایزی‌کال تلاش می‌کند بلوتوث را روشن نگه دارد. اگر ارتباط تأیید نشود، اندروید پس از ۴۵ ثانیه تلاش می‌کند حالت پرواز را خاموش کند." } } }
+    "MoPhone will try to keep Bluetooth on. If the link isn’t confirmed, Android will try to turn off airplane mode after 45 seconds.": {
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "موفون تلاش می‌کند بلوتوث را روشن نگه دارد. اگر ارتباط تأیید نشود، اندروید پس از ۴۵ ثانیه تلاش می‌کند حالت پرواز را خاموش کند." } } }
     },
     "Call audio over Wi-Fi": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "صدای تماس از طریق Wi-Fi" } } }
@@ -638,8 +638,8 @@
     "The network has no service for this code.": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "سرویس شبکه برای این کد در دسترس نیست." } } }
     },
-    "Keep the sending phone unlocked and verify Wireless debugging in ezcall to use carrier menus.": {
-      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای کار با منوی اپراتور، قفل گوشی فرستنده را باز نگه دارید و اشکال‌زدایی بی‌سیم را در ایزی‌کال تأیید کنید." } } }
+    "Keep the sending phone unlocked and verify Wireless debugging in MoPhone to use carrier menus.": {
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای کار با منوی اپراتور، قفل گوشی فرستنده را باز نگه دارید و اشکال‌زدایی بی‌سیم را در موفون تأیید کنید." } } }
     },
     "Turn up the alarm volume on the sending phone.": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "صدای زنگ هشدار را در گوشی فرستنده بالا ببرید." } } }
@@ -760,9 +760,9 @@
         "fa": { "stringUnit": { "state": "translated", "value": "گزینه‌های پیام" } }
       }
     },
-    "Block Sender in EZcall?": {
+    "Block Sender in MoPhone?": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "فرستنده در ایزی‌کال مسدود شود؟" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "فرستنده در موفون مسدود شود؟" } }
       }
     },
     "This hides the conversation and silences alerts on this iPhone.": {
@@ -775,12 +775,12 @@
         "fa": { "stringUnit": { "state": "translated", "value": "پاسخ ارسال نشد. پس از اتصال گوشی فرستنده، پیام‌ها را باز کنید." } }
       }
     },
-    "Read changes apply on this iPhone. Turn on Sync SMS read status in EZcall Sender to update Android messages.": {
+    "Read changes apply on this iPhone. Turn on Sync SMS read status in MoPhone Sender to update Android messages.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "تغییر وضعیت خواندن در همین گوشی اعمال می‌شود. برای به‌روزرسانی پیامک‌های اندروید، همگام‌سازی وضعیت خوانده‌شدن پیامک‌ها را در فرستندهٔ ایزی‌کال روشن کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "تغییر وضعیت خواندن در همین گوشی اعمال می‌شود. برای به‌روزرسانی پیامک‌های اندروید، همگام‌سازی وضعیت خوانده‌شدن پیامک‌ها را در فرستندهٔ موفون روشن کنید." } }
       }
     },
-    "EasyCall couldn’t update its contact copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "ایزی‌کال نتوانست کپی‌های مخاطبان را به‌روزرسانی کند." } } } },
+    "MoPhone couldn’t update its contact copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "موفون نتوانست کپی‌های مخاطبان را به‌روزرسانی کند." } } } },
     "Name": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "نام" } } } },
     "Favorites": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "علاقه‌مندی‌ها" } } } },
     "Favorite": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "علاقه‌مندی" } } } },
@@ -813,18 +813,18 @@
     "Couldn’t save the contact change. Try again.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "تغییر مخاطب ذخیره نشد. دوباره تلاش کنید." } } } },
     "Saved on Sender: %lld": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ذخیره‌شده در فرستنده: %lld"}}}},
     "Duplicates skipped: %lld": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تکراری‌ها رد شدند: %lld"}}}},
-    "EasyCall sends the names and phone numbers you selected to the linked Sender.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ایزی‌کال نام‌ها و شماره‌های انتخاب‌شده را به فرستندهٔ جفت‌شده می‌فرستد."}}}},
+    "MoPhone sends the names and phone numbers you selected to the linked Sender.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "موفون نام‌ها و شماره‌های انتخاب‌شده را به فرستندهٔ جفت‌شده می‌فرستد."}}}},
     "Copy to iPhone Contacts": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی در مخاطبان آیفون" } } } },
-    "Updating EasyCall copies…": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "در حال به‌روزرسانی کپی‌های EasyCall…" } } } },
-    "EasyCall copies: %lld": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌های EasyCall‏: %lld" } } } },
+    "Updating MoPhone copies…": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "در حال به‌روزرسانی کپی‌های MoPhone…" } } } },
+    "MoPhone copies: %lld": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌های MoPhone‏: %lld" } } } },
     "Allow full Contacts access to create copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای ساخت کپی‌ها، دسترسی کامل به مخاطبان را مجاز کنید." } } } },
-    "Allow full Contacts access to remove EasyCall copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای حذف کپی‌های EasyCall، دسترسی کامل به مخاطبان را مجاز کنید." } } } },
+    "Allow full Contacts access to remove MoPhone copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای حذف کپی‌های MoPhone، دسترسی کامل به مخاطبان را مجاز کنید." } } } },
     "Retry Contact Copies": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "تلاش دوباره برای کپی مخاطبان" } } } },
-    "EasyCall couldn’t verify every copy. Review the EasyCall group in Contacts.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "ایزی‌کال نتوانست همهٔ کپی‌ها را تأیید کند. گروه EasyCall را در مخاطبان بررسی کنید." } } } },
+    "MoPhone couldn’t verify every copy. Review the MoPhone group in Contacts.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "موفون نتوانست همهٔ کپی‌ها را تأیید کند. گروه MoPhone را در مخاطبان بررسی کنید." } } } },
     "Retry Removing Copies": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "تلاش دوباره برای حذف کپی‌ها" } } } },
-    "Copies go to the EasyCall group in iPhone Contacts. Turning this off removes copies EasyCall still manages. Connect to a Sender that shares contacts to turn this on.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌ها به گروه EasyCall در مخاطبان آیفون می‌روند. با خاموش‌کردن این گزینه، کپی‌های تحت مدیریت ایزی‌کال حذف می‌شوند. برای فعال‌کردن، به فرستنده‌ای وصل شوید که مخاطبان را به اشتراک می‌گذارد." } } } },
-    "Remove EasyCall Copies?": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌های EasyCall حذف شوند؟" } } } },
-    "Remove EasyCall Copies": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "حذف کپی‌های EasyCall" } } } },
+    "Copies go to the MoPhone group in iPhone Contacts. Turning this off removes copies MoPhone still manages. Connect to a Sender that shares contacts to turn this on.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌ها به گروه MoPhone در مخاطبان آیفون می‌روند. با خاموش‌کردن این گزینه، کپی‌های تحت مدیریت موفون حذف می‌شوند. برای فعال‌کردن، به فرستنده‌ای وصل شوید که مخاطبان را به اشتراک می‌گذارد." } } } },
+    "Remove MoPhone Copies?": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌های MoPhone حذف شوند؟" } } } },
+    "Remove MoPhone Copies": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "حذف کپی‌های MoPhone" } } } },
     "Allow microphone access to take the call.": {
       "localizations": {
         "fa": { "stringUnit": { "state": "translated", "value": "برای گرفتن تماس، دسترسی به میکروفون را فعال کنید." } }
@@ -895,9 +895,9 @@
         "fa": { "stringUnit": { "state": "translated", "value": "سیم‌کارت" } }
       }
     },
-    "EasyCall Hotspot": {
+    "MoPhone Hotspot": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات ایزی‌کال" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات موفون" } }
       }
     },
     "Hotspot control is unavailable on the paired Android.": {
@@ -945,9 +945,9 @@
         "fa": { "stringUnit": { "state": "translated", "value": "فعالیت‌های زنده در دسترس نیست" } }
       }
     },
-    "Allow Live Activities for EasyCall in iPhone Settings and try again.": {
+    "Allow Live Activities for MoPhone in iPhone Settings and try again.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "در تنظیمات آیفون، فعالیت‌های زندهٔ ایزی‌کال را فعال کنید و دوباره تلاش کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "در تنظیمات آیفون، فعالیت‌های زندهٔ موفون را فعال کنید و دوباره تلاش کنید." } }
       }
     },
     "Update Required": {
@@ -961,46 +961,46 @@
         }
       }
     },
-    "Install the latest beta to keep using EasyCall.": {
+    "Install the latest beta to keep using MoPhone.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای ادامهٔ استفاده از EasyCall، آخرین نسخهٔ آزمایشی را نصب کنید."
+            "value": "برای ادامهٔ استفاده از MoPhone، آخرین نسخهٔ آزمایشی را نصب کنید."
           }
         }
       }
     },
-    "Update in App Store": {
+    "Get Latest MoPhone": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "به‌روزرسانی در اپ استور"
+            "value": "دریافت آخرین نسخهٔ موفون"
           }
         }
       }
     },
-    "EasyCall on TestFlight": {
+    "MoPhone on TestFlight": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "EasyCall در TestFlight"
+            "value": "MoPhone در TestFlight"
           }
         }
       }
     },
-    "Open the App Store to get the latest version of EasyCall.": {
+    "Get the latest version of MoPhone from the project releases.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای دریافت آخرین نسخهٔ ایزی‌کال، اپ استور را باز کنید."
+            "value": "آخرین نسخهٔ موفون را از انتشارهای پروژه دریافت کنید."
           }
         }
       }
@@ -1203,24 +1203,24 @@
         }
       }
     },
-    "Update ezcall on Android to enable automatic checks for missed messages and contact changes.": {
+    "Update MoPhone on Android to enable automatic checks for missed messages and contact changes.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای بررسی خودکار پیام‌های ازدست‌رفته و تغییرات مخاطبان، ezcall را در اندروید به‌روزرسانی کنید."
+            "value": "برای بررسی خودکار پیام‌های ازدست‌رفته و تغییرات مخاطبان، MoPhone را در اندروید به‌روزرسانی کنید."
           }
         }
       }
     },
-    "SMS history is imported once and stays on this iPhone. ezcall automatically checks for missed messages and contact changes when Android is nearby.": {
+    "SMS history is imported once and stays on this iPhone. MoPhone automatically checks for missed messages and contact changes when Android is nearby.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "تاریخچهٔ پیامک‌ها یک‌بار وارد می‌شود و روی این آیفون می‌ماند. وقتی اندروید نزدیک باشد، ezcall پیام‌های ازدست‌رفته و تغییرات مخاطبان را خودکار بررسی می‌کند."
+            "value": "تاریخچهٔ پیامک‌ها یک‌بار وارد می‌شود و روی این آیفون می‌ماند. وقتی اندروید نزدیک باشد، MoPhone پیام‌های ازدست‌رفته و تغییرات مخاطبان را خودکار بررسی می‌کند."
           }
         }
       }
@@ -1368,30 +1368,30 @@
         }
       }
     },
-    "Allow Send SMS from the receiving phone in ezcall on Android.": {
+    "Allow Send SMS from the receiving phone in MoPhone on Android.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در ایزی‌کال روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
+            "value": "در موفون روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on Send SMS in ezcall on the sending phone."
+            "value": "Turn on Send SMS in MoPhone on the sending phone."
           }
         }
       }
     },
-    "Allow call control in ezcall on Android.": {
+    "Allow call control in MoPhone on Android.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در ایزی‌کال روی گوشی فرستنده، «کنترل تماس» را فعال کنید."
+            "value": "در موفون روی گوشی فرستنده، «کنترل تماس» را فعال کنید."
           }
         }
       }
@@ -1407,13 +1407,13 @@
         }
       }
     },
-    "Allow the microphone for ezcall in iPhone Settings to talk on calls.": {
+    "Allow the microphone for MoPhone in iPhone Settings to talk on calls.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای صحبت در تماس‌ها، در تنظیمات آیفون به ایزی‌کال دسترسی میکروفون بدهید."
+            "value": "برای صحبت در تماس‌ها، در تنظیمات آیفون به موفون دسترسی میکروفون بدهید."
           }
         }
       }
@@ -1660,13 +1660,13 @@
         }
       }
     },
-    "Android’s Bluetooth service didn’t match ezcall.": {
+    "Android’s Bluetooth service didn’t match MoPhone.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "سرویس بلوتوث اندروید با ایزی‌کال سازگار نبود."
+            "value": "سرویس بلوتوث اندروید با موفون سازگار نبود."
           }
         }
       }
@@ -1872,13 +1872,13 @@
         }
       }
     },
-    "Call audio isn't running on Android. Set it up in ezcall on Android.": {
+    "Call audio isn't running on Android. Set it up in MoPhone on Android.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "صدای تماس در گوشی اندرویدی فعال نیست. آن را در ایزی‌کال روی گوشی فرستنده راه‌اندازی کنید."
+            "value": "صدای تماس در گوشی اندرویدی فعال نیست. آن را در موفون روی گوشی فرستنده راه‌اندازی کنید."
           }
         }
       }
@@ -2730,13 +2730,13 @@
         }
       }
     },
-    "Keep Bluetooth on and ezcall running on your Android. The phones reconnect automatically when they’re nearby.": {
+    "Keep Bluetooth on and MoPhone running on your Android. The phones reconnect automatically when they’re nearby.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بلوتوث و ایزی‌کال را روی گوشی اندرویدی روشن نگه دارید. وقتی گوشی‌ها نزدیک هم باشند، خودکار دوباره وصل می‌شوند."
+            "value": "بلوتوث و موفون را روی گوشی اندرویدی روشن نگه دارید. وقتی گوشی‌ها نزدیک هم باشند، خودکار دوباره وصل می‌شوند."
           }
         }
       }
@@ -2807,13 +2807,13 @@
         }
       }
     },
-    "Link your Android to ezcall, then try again.": {
+    "Link your Android to MoPhone, then try again.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "گوشی اندرویدی را به ایزی‌کال وصل کنید و دوباره امتحان کنید."
+            "value": "گوشی اندرویدی را به موفون وصل کنید و دوباره امتحان کنید."
           }
         }
       }
@@ -3346,46 +3346,46 @@
         }
       }
     },
-    "Open ezcall on an iPhone to scan the pairing code.": {
+    "Open MoPhone on an iPhone to scan the pairing code.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای اسکن کد جفت‌سازی، ایزی‌کال را روی آیفون باز کنید."
+            "value": "برای اسکن کد جفت‌سازی، موفون را روی آیفون باز کنید."
           }
         }
       }
     },
-    "Open ezcall on your Android and tap **Start pairing**.": {
+    "Open MoPhone on your Android and tap **Start pairing**.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایزی‌کال را روی اندروید باز کنید و روی **شروع جفت‌سازی** بزنید."
+            "value": "موفون را روی اندروید باز کنید و روی **شروع جفت‌سازی** بزنید."
           }
         }
       }
     },
-    "Open ezcall to read it.": {
+    "Open MoPhone to read it.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای خواندن پیامک، ایزی‌کال را باز کنید."
+            "value": "برای خواندن پیامک، موفون را باز کنید."
           }
         }
       }
     },
-    "Open ezcall to view the call.": {
+    "Open MoPhone to view the call.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای دیدن تماس، ایزی‌کال را باز کنید."
+            "value": "برای دیدن تماس، موفون را باز کنید."
           }
         }
       }
@@ -3764,13 +3764,13 @@
         }
       }
     },
-    "Support ezcall": {
+    "Support MoPhone": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "حمایت از ایزی‌کال"
+            "value": "حمایت از موفون"
           }
         }
       }
@@ -3880,12 +3880,12 @@
     "Attempt %lld · %@: %@ (%lld ms)": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تلاش %1$lld · %2$@: %3$@ (%4$lld میلی‌ثانیه)"}}}},
     "Testing: %@": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "در حال آزمایش: %@"}}}},
     "Send test report": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ارسال گزارش آزمایش"}}}},
-    "Send the phone model, app and system versions, Bluetooth and power settings, and test results to EZcall to improve connection reliability? The report contains no contacts, numbers, messages, Bluetooth addresses or pairing secrets.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مدل گوشی، نسخهٔ برنامه و سیستم‌عامل، وضعیت بلوتوث و باتری و نتیجهٔ آزمایش برای بهبود اتصال به ایزی‌کال ارسال شوند؟ گزارش شامل مخاطبان، شماره‌ها، پیام‌ها، نشانی بلوتوث یا کلید جفت‌سازی نیست."}}}},
+    "Send the phone model, app and system versions, Bluetooth and power settings, and test results to MoPhone to improve connection reliability? The report contains no contacts, numbers, messages, Bluetooth addresses or pairing secrets.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مدل گوشی، نسخهٔ برنامه و سیستم‌عامل، وضعیت بلوتوث و باتری و نتیجهٔ آزمایش برای بهبود اتصال به موفون ارسال شوند؟ گزارش شامل مخاطبان، شماره‌ها، پیام‌ها، نشانی بلوتوث یا کلید جفت‌سازی نیست."}}}},
     "Send Bug Report": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ارسال گزارش اشکال"}}}},
     "You can send one report every 24 hours.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "هر ۲۴ ساعت می‌توانید یک گزارش بفرستید."}}}},
     "Bug report sent.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گزارش اشکال ارسال شد."}}}},
     "Could not send the bug report. Please try again.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گزارش اشکال ارسال نشد. دوباره تلاش کنید."}}}},
-    "Send your phone model, software versions, recent connection events and, when available, audio diagnostics from your last call to EasyCall?": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مدل گوشی، نسخه‌های نرم‌افزار، رویدادهای اخیر اتصال و در صورت وجود آمار فنی صدای آخرین تماس به EasyCall ارسال شوند؟"}}}},
+    "Send your phone model, software versions, recent connection events and, when available, audio diagnostics from your last call to MoPhone?": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مدل گوشی، نسخه‌های نرم‌افزار، رویدادهای اخیر اتصال و در صورت وجود آمار فنی صدای آخرین تماس به MoPhone ارسال شوند؟"}}}},
     "Test report sent.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گزارش آزمایش ارسال شد."}}}},
     "Could not send the test report. Please try again.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گزارش آزمایش ارسال نشد. دوباره تلاش کنید."}}}},
     "Test Connection": {
@@ -3932,24 +3932,24 @@
         }
       }
     },
-    "Thank you for supporting ezcall.": {
+    "Thank you for supporting MoPhone.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "از حمایت شما از ایزی‌کال سپاسگزاریم."
+            "value": "از حمایت شما از موفون سپاسگزاریم."
           }
         }
       }
     },
-    "That code does not belong to ezcall.": {
+    "That code does not belong to MoPhone.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "این کد متعلق به ایزی‌کال نیست."
+            "value": "این کد متعلق به موفون نیست."
           }
         }
       }
@@ -4273,35 +4273,35 @@
         }
       }
     },
-    "Turn on Call control and set up call audio in ezcall on your Android. Incoming calls use the iPhone call screen.": {
+    "Turn on Call control and set up call audio in MoPhone on your Android. Incoming calls use the iPhone call screen.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "روی گوشی اندرویدی، در ایزی‌کال «کنترل تماس» را روشن کنید و صدای تماس را راه‌اندازی کنید. تماس‌های ورودی در صفحهٔ تماس آیفون نمایش داده می‌شوند."
+            "value": "روی گوشی اندرویدی، در موفون «کنترل تماس» را روشن کنید و صدای تماس را راه‌اندازی کنید. تماس‌های ورودی در صفحهٔ تماس آیفون نمایش داده می‌شوند."
           }
         }
       }
     },
-    "Turn on Call control in ezcall on Android to call from iPhone.": {
+    "Turn on Call control in MoPhone on Android to call from iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای تماس از آیفون، «کنترل تماس» را در ایزی‌کال روی گوشی اندرویدی روشن کنید."
+            "value": "برای تماس از آیفون، «کنترل تماس» را در موفون روی گوشی اندرویدی روشن کنید."
           }
         }
       }
     },
-    "Turn on Send SMS in ezcall on the sending phone.": {
+    "Turn on Send SMS in MoPhone on the sending phone.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در ایزی‌کال روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
+            "value": "در موفون روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
           }
         }
       }
@@ -4339,13 +4339,13 @@
         }
       }
     },
-    "Use the code shown by ezcall on Android.": {
+    "Use the code shown by MoPhone on Android.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کدی را اسکن کنید که ایزی‌کال روی گوشی اندرویدی نشان می‌دهد."
+            "value": "کدی را اسکن کنید که موفون روی گوشی اندرویدی نشان می‌دهد."
           }
         }
       }
@@ -4427,35 +4427,35 @@
         }
       }
     },
-    "ezcall Audio": {
+    "MoPhone Audio": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "صدای ایزی‌کال"
+            "value": "صدای موفون"
           }
         }
       }
     },
-    "ezcall can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting.": {
+    "MoPhone can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایزی‌کال می‌تواند دریافت تماس یا پیامک روی اندروید را به شما اطلاع دهد. نمایش فرستنده و متن در اعلان پیامک تابع تنظیم «نمایش پیش‌نمایش‌ها» در آیفون است."
+            "value": "موفون می‌تواند دریافت تماس یا پیامک روی اندروید را به شما اطلاع دهد. نمایش فرستنده و متن در اعلان پیامک تابع تنظیم «نمایش پیش‌نمایش‌ها» در آیفون است."
           }
         }
       }
     },
-    "ezcall is free. A tip is optional.": {
+    "MoPhone is free. A tip is optional.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایزی‌کال رایگان است و حمایت مالی اختیاری است."
+            "value": "موفون رایگان است و حمایت مالی اختیاری است."
           }
         }
       }
@@ -4658,23 +4658,23 @@
         }
       }
     },
-    "EasyCall couldn’t start sending this SMS. Check the recipient and try again in EasyCall.": {
+    "MoPhone couldn’t start sending this SMS. Check the recipient and try again in MoPhone.": {
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایزی‌کال نتوانست ارسال این پیامک را شروع کند. گیرنده را بررسی کنید و در ایزی‌کال دوباره امتحان کنید."
+            "value": "موفون نتوانست ارسال این پیامک را شروع کند. گیرنده را بررسی کنید و در موفون دوباره امتحان کنید."
           }
         }
       }
     },
-    "EasyCall is already sending an SMS. Try again when it finishes.": {
+    "MoPhone is already sending an SMS. Try again when it finishes.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایزی‌کال در حال ارسال پیامک دیگری است. پس از پایان ارسال دوباره امتحان کنید."
+            "value": "موفون در حال ارسال پیامک دیگری است. پس از پایان ارسال دوباره امتحان کنید."
           }
         }
       }
@@ -4690,35 +4690,35 @@
         }
       }
     },
-    "Link your Android to EasyCall first.": {
+    "Link your Android to MoPhone first.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ابتدا گوشی اندرویدی را با ایزی‌کال جفت کنید."
+            "value": "ابتدا گوشی اندرویدی را با موفون جفت کنید."
           }
         }
       }
     },
-    "Check Bluetooth in EasyCall and try again.": {
+    "Check Bluetooth in MoPhone and try again.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بلوتوث را در ایزی‌کال بررسی کنید و دوباره امتحان کنید."
+            "value": "بلوتوث را در موفون بررسی کنید و دوباره امتحان کنید."
           }
         }
       }
     },
-    "EasyCall couldn’t connect to your Android.": {
+    "MoPhone couldn’t connect to your Android.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایزی‌کال نتوانست به گوشی اندرویدی وصل شود."
+            "value": "موفون نتوانست به گوشی اندرویدی وصل شود."
           }
         }
       }
@@ -4821,22 +4821,22 @@
         }
       }
     },
-    "Choose a contact to call in EasyCall.": {
+    "Choose a contact to call in MoPhone.": {
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در EasyCall یک مخاطب برای تماس انتخاب کن."
+            "value": "در MoPhone یک مخاطب برای تماس انتخاب کن."
           }
         }
       }
     },
-    "Choose a recipient and write your message in EasyCall.": {
+    "Choose a recipient and write your message in MoPhone.": {
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در EasyCall گیرنده را انتخاب کن و پیامت را بنویس."
+            "value": "در MoPhone گیرنده را انتخاب کن و پیامت را بنویس."
           }
         }
       }
@@ -4881,12 +4881,12 @@
         }
       }
     },
-    "EasyCall hasn’t recorded any missed calls yet.": {
+    "MoPhone hasn’t recorded any missed calls yet.": {
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "هنوز تماس بی‌پاسخی در EasyCall ثبت نشده است."
+            "value": "هنوز تماس بی‌پاسخی در MoPhone ثبت نشده است."
           }
         }
       }
@@ -4931,12 +4931,12 @@
         }
       }
     },
-    "Confirm the phone number in EasyCall.": {
+    "Confirm the phone number in MoPhone.": {
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "شمارهٔ تلفن را در EasyCall تأیید کنید."
+            "value": "شمارهٔ تلفن را در MoPhone تأیید کنید."
           }
         }
       }
@@ -5011,7 +5011,7 @@
     "Recordings from the linked Sender. Download them over the same Wi-Fi to keep an encrypted copy on this phone.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ضبط‌های گوشی فرستندهٔ متصل. برای نگه‌داشتن نسخهٔ رمزنگاری‌شده روی این گوشی، آن‌ها را روی همان Wi-Fi دانلود کنید."}}}},
     "No call recordings yet. Record a relayed call from the Sending phone, then refresh here.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "هنوز تماسی ضبط نشده است. از گوشی فرستنده یک تماس منتقل‌شده را ضبط کنید و سپس اینجا تازه‌سازی کنید."}}}},
     "Connect to the Sending phone to load its recordings.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای دیدن ضبط‌های گوشی فرستنده، به آن وصل شوید."}}}},
-    "Enable access for this device under Recordings on the Sending phone. Update EZcall if the option is missing.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "در بخش ضبط‌های گوشی فرستنده، دسترسی این دستگاه را فعال کنید. اگر این گزینه را ندارید، ایزی‌کال را به‌روز کنید."}}}},
+    "Enable access for this device under Recordings on the Sending phone. Update MoPhone if the option is missing.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "در بخش ضبط‌های گوشی فرستنده، دسترسی این دستگاه را فعال کنید. اگر این گزینه را ندارید، موفون را به‌روز کنید."}}}},
     "Loading recordings…": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "در حال بارگذاری ضبط‌ها…"}}}},
     "Could not load recordings. Try again.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "بارگذاری ضبط‌ها انجام نشد. دوباره تلاش کنید."}}}},
     "Download": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "دانلود"}}}},

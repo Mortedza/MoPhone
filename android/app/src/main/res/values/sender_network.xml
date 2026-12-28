@@ -12,5 +12,5 @@
     <string name="vpn_help">Choose one paired phone on a trusted hotspot.</string>
     <string name="vpn_required">Pair a phone or resume its connection first.</string>
     <string name="vpn_choose">Choose a receiving phone</string>
-    <string name="vpn_granted">Allowed for %1$s until disabled. Allow EasyCall and local traffic in the VPN, then connect on the receiver.</string>
+    <string name="vpn_granted">Allowed for %1$s until disabled. Allow MoPhone and local traffic in the VPN, then connect on the receiver.</string>
 </resources>

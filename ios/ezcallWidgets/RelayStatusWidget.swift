@@ -14,7 +14,7 @@ struct RelayStatusWidget: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 8) {
-                        RelayStatusBadge(state: context.state).connectionIcon
+                        RelayStatusBadge(state: context.state).islandConnectionIcon
                         RelayStatusBadge(state: context.state).connection.font(.caption.bold())
                         if let transport = context.state.callTransport {
                             CallTransportIcon(transport: transport)
@@ -23,42 +23,20 @@ struct RelayStatusWidget: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    RelayStatusBadge(state: context.state).compactBattery
+                    RelaySignalIndicator(state: context.state)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     dashboard(context.state)
                         .padding(.top, 6)
                 }
             } compactLeading: {
-                if let transport = context.state.callTransport {
-                    CallTransportIcon(transport: transport)
-                } else {
-                    RelaySignalIndicator(state: context.state)
-                }
+                RelayStatusBadge(state: context.state).islandConnectionIcon
             } compactTrailing: {
-                accessory(context.state)
+                RelaySignalIndicator(state: context.state)
             } minimal: {
-                if let transport = context.state.callTransport {
-                    CallTransportIcon(transport: transport)
-                } else if context.state.batteryPercent != nil || context.state.showsHotspot {
-                    accessory(context.state)
-                } else {
-                    RelaySignalIndicator(state: context.state)
-                }
+                RelayStatusBadge(state: context.state).islandConnectionIcon
             }
             .widgetURL(WidgetDestination.status.url)
-        }
-    }
-
-    private func accessory(_ state: RelayLiveState) -> some View {
-        let badge = RelayStatusBadge(state: state)
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 4) {
-                badge.hotspotIcon
-                badge.compactBattery
-            }
-            .fixedSize()
-            badge.compactBattery
         }
     }
 
@@ -67,7 +45,7 @@ struct RelayStatusWidget: Widget {
         return VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 6) {
                 badge.connectionIcon
-                Text(verbatim: "EasyCall").font(.subheadline.bold())
+                Text(verbatim: "MoPhone").font(.subheadline.bold())
                 badge.connection
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)

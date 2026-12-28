@@ -4,8 +4,8 @@ import FoundationNetworking
 #endif
 
 struct IOSUpdatePolicy: Decodable {
-    static let appStoreURL = URL(string: "https://apps.apple.com/app/id6839342016")!
-    private static let policyURL = URL(string: "https://ehsatn.github.io/EZcall/ios-update.json")!
+    static let appStoreURL = URL(string: "https://github.com/Mortedza/MoPhone/releases")!
+    private static let policyURL = URL(string: "https://raw.githubusercontent.com/Mortedza/MoPhone/main/docs/ios-update.json")!
     /// Reject implausible policy values instead of bricking clients with a malformed or hostile policy file.
     static let maximumSupportedBuild = 1_000_000_000
     static let installedBuild = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String).flatMap { Int($0) }

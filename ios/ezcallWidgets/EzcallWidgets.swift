@@ -22,7 +22,7 @@ private struct EzcallWidgetBundle<HomeWidget: Widget>: WidgetBundle {
             RelayStatusWidget()
         }
         if #available(iOS 18, *) {
-            EasyCallHotspotControl()
+            MoPhoneHotspotControl()
             AndroidBatteryControl()
             SenderWiFiControl()
             PhoneToolControl<PhoneToolTarget.Overview>()
@@ -167,7 +167,7 @@ private struct LegacyEzcallWidgets: Widget {
 private extension WidgetConfiguration {
     func callsMessagesWidget() -> some WidgetConfiguration {
         configurationDisplayName("Status Widget")
-            .description("See EasyCall status and open Calls or Messages.")
+            .description("See MoPhone status and open Calls or Messages.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
@@ -618,10 +618,10 @@ private struct CallsMessagesWidgetView: View {
 }
 
 @available(iOS 18, *)
-private struct EasyCallHotspotControl: ControlWidget {
+private struct MoPhoneHotspotControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetConnection.hotspotControlKind, provider: Provider()) { state in
-            ControlWidgetToggle("Hotspot", isOn: state == .on, action: SetEasyCallHotspotIntent()) { isOn in
+            ControlWidgetToggle("Hotspot", isOn: state == .on, action: SetMoPhoneHotspotIntent()) { isOn in
                 if state == .unknown {
                     Label("Unavailable", systemImage: "questionmark.circle")
                 } else {

@@ -279,7 +279,7 @@ struct MessagesView: View {
         let contact = relay.contact(for: address)
         let name = contact.flatMap { $0.name.isEmpty ? nil : $0.name }
         return HStack(spacing: 12) {
-            Avatar(name: name, size: 44, photo: contact?.photo)
+            Avatar(name: name, size: 44, photo: contact?.photo, moPhoneGradient: true)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -513,7 +513,7 @@ struct ConversationView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Button { showContact = true } label: {
-                    Avatar(name: contactName, size: 44, photo: relay.photo(for: address))
+                    Avatar(name: contactName, size: 44, photo: relay.photo(for: address), moPhoneGradient: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(relay.name(for: address))
@@ -554,7 +554,7 @@ struct ConversationView: View {
             Text(LocalizedStringKey(relay.retainedSMSOnly(ids) ? "Delete the selected messages from this iPhone?" :
                     "Permanently delete the selected SMS from this iPhone and the sending Android?"))
         }
-        .confirmationDialog("Block Sender in EZcall?", isPresented: $confirmBlock, titleVisibility: .visible) {
+        .confirmationDialog("Block Sender in MoPhone?", isPresented: $confirmBlock, titleVisibility: .visible) {
             Button("Block Sender", role: .destructive) { relay.editSMSLocal { $0.blocked.insert(threadID) } }
         } message: { Text("This hides the conversation and silences alerts on this iPhone.") }
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -1034,7 +1034,7 @@ struct NewMessageView: View {
                 recipientFocused = false
             } label: {
                 HStack(spacing: 12) {
-                    Avatar(name: suggestion.name, size: 36)
+                    Avatar(name: suggestion.name, size: 36, moPhoneGradient: true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(suggestion.name).foregroundStyle(.primary)
                         Text(suggestion.number).font(.subheadline).foregroundStyle(.secondary)
@@ -1218,7 +1218,6 @@ private struct SMSComposer: View {
     @State private var text = ""
     @State private var requestID: String?
     @State private var problem: String?
-    @State private var sim: Int?
     @State private var unconfirmedSend = false
     @State private var confirmResend = false
     @State private var showingSchedule = false
@@ -1239,7 +1238,7 @@ private struct SMSComposer: View {
     private var hasText: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var ready: Bool {
         relay.status == .connected && relay.canSendSMS && (isNewMessage || smsDestination(address) != nil) &&
-            SimLinePicker.canUse(relay.senderStatus?.sim_routes, calls: false, selected: sim)
+            SimLinePicker.canUse(relay.senderStatus?.sim_routes, calls: false, selected: nil)
     }
 
     var body: some View {
@@ -1249,11 +1248,6 @@ private struct SMSComposer: View {
                     .font(.footnote)
                     .foregroundStyle(problem == nil ? Color.secondary : Color.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if relay.canSendSMS {
-                SimLinePicker(routes: relay.senderStatus?.sim_routes, calls: false, selected: $sim)
-                    .frame(maxWidth: 240, alignment: .leading)
-                    .disabled(waiting)
             }
             field
         }
@@ -1360,7 +1354,7 @@ private struct SMSComposer: View {
             problem = ezText("This message is too long to send as SMS.")
             return
         }
-        guard let id = relay.sendSMS(to: recipient, body: text, sim: sim) else {
+        guard let id = relay.sendSMS(to: recipient, body: text, sim: nil) else {
             problem = ezText("Android isn’t ready to send SMS. Try again when connected.")
             return
         }
@@ -1398,7 +1392,7 @@ private struct SMSComposer: View {
     private func requestSchedule() {
         scheduling = true
         scheduleError = nil
-        if !relay.scheduleSMS(to: address, body: text, date: scheduleDate, sim: sim, completion: { ok in
+        if !relay.scheduleSMS(to: address, body: text, date: scheduleDate, sim: nil, completion: { ok in
             scheduling = false
             if ok {
                 text = ""

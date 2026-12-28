@@ -99,15 +99,15 @@ internal class CompanionActivity : CompanionTools() {
         with(panel) {
             heading(label("Voicemail", "صندوق صوتی"))
             caption(label("As the default dialer, answer an unanswered SIM call after 25 seconds. Play the recording notice and tone, then save up to 60 seconds in Recordings. If the greeting cannot be verified on the call, the call ends without recording. Enable only with consent. Carrier voicemail may answer first.",
-                "اگر ایزی‌کال شماره‌گیر پیش‌فرض باشد، بعد از ۲۵ ثانیه به تماس بی‌پاسخ سیم‌کارت پاسخ می‌دهد. پس از اعلام ضبط و بوق، حداکثر ۶۰ ثانیه در ضبط‌های تماس ذخیره می‌شود. اگر ارسال پیام صوتی تأیید نشود، تماس بدون ضبط پایان می‌یابد. فقط با رضایت روشن کنید. ممکن است اپراتور زودتر پاسخ دهد."))
+                "اگر موفون شماره‌گیر پیش‌فرض باشد، بعد از ۲۵ ثانیه به تماس بی‌پاسخ سیم‌کارت پاسخ می‌دهد. پس از اعلام ضبط و بوق، حداکثر ۶۰ ثانیه در ضبط‌های تماس ذخیره می‌شود. اگر ارسال پیام صوتی تأیید نشود، تماس بدون ضبط پایان می‌یابد. فقط با رضایت روشن کنید. ممکن است اپراتور زودتر پاسخ دهد."))
             if (preparing) {
                 caption(label("Preparing the offline greeting…", "در حال آماده‌سازی پیام آفلاین…"))
                 return
             }
             toggle(label("Answer unanswered calls", "پاسخ به تماس‌های بی‌پاسخ"), Mailbox.enabled(context)) { on ->
                 if (on && (!SenderInCallService.roleHeld(context) || RelayState.audio != CallAudio.Status.TWO_WAY))
-                    note(label("Set EasyCall as default dialer and set up two-way audio first.",
-                        "ابتدا ایزی‌کال را شماره‌گیر پیش‌فرض کنید و صدای دوطرفه را راه‌اندازی کنید."))
+                    note(label("Set MoPhone as default dialer and set up two-way audio first.",
+                        "ابتدا موفون را شماره‌گیر پیش‌فرض کنید و صدای دوطرفه را راه‌اندازی کنید."))
                 else if (on && (Mailbox.route(context) == null || !Feature.CALLS.active(context) || !Feature.CONTROL.active(context)))
                     note(label("Enable calls and call control, then verify two-way audio with Pezhvak on Android 14 or later.",
                         "تماس و کنترل تماس را فعال کنید و صدای دوطرفه را با پژواک روی اندروید ۱۴ یا جدیدتر تأیید کنید."))

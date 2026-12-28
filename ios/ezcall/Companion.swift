@@ -12,7 +12,7 @@ private enum CompanionPrivacy {
 
     static func verify(_ context: LAContext) async -> Bool {
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return false }
-        let reason = fa ? "برای دسترسی به ایزی‌کال هویت خود را تأیید کنید." : "Authenticate to access EasyCall."
+        let reason = fa ? "برای دسترسی به موفون هویت خود را تأیید کنید." : "Authenticate to access MoPhone."
         return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
     }
 }
@@ -73,7 +73,7 @@ struct ProtectedWindow<Content: View>: View {
             if enabled && !unlocked {
                 VStack(spacing: 18) {
                     Image(systemName: "lock.fill").font(.largeTitle).accessibilityHidden(true)
-                    Text(CompanionPrivacy.fa ? "ایزی‌کال قفل است" : "EasyCall is locked").font(.title2)
+                    Text(CompanionPrivacy.fa ? "موفون قفل است" : "MoPhone is locked").font(.title2)
                     Button(CompanionPrivacy.fa ? "باز کردن قفل" : "Unlock", action: unlock)
                         .buttonStyle(.borderedProminent).disabled(context != nil)
                     if failed {
@@ -146,7 +146,7 @@ struct AppLockSetting: View {
             Text(CompanionPrivacy.fa ? "رمز دستگاه را بررسی کنید و دوباره امتحان کنید." : "Check your device passcode and try again.")
         }
         Text(CompanionPrivacy.fa ? "قفل پس از رفتن برنامه به پس‌زمینه فعال می‌شود. تماس‌های سیستمی، اعلان‌ها، ویجت‌ها و تکمیل خودکار مستقل هستند." :
-            "Locks when EasyCall goes into the background. System calls, notifications, widgets and AutoFill remain available.")
+            "Locks when MoPhone goes into the background. System calls, notifications, widgets and AutoFill remain available.")
             .font(.footnote).foregroundStyle(.secondary)
     }
 }

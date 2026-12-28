@@ -12,7 +12,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 internal enum class UpdateRole(val assetPrefix: String) {
-    SENDER("ezcall-sender"), RECEIVER("ezcall-receiver")
+    SENDER("mophone-sender"), RECEIVER("mophone-receiver")
 }
 
 internal class ReleaseUpdate(val version: String, val url: URI, val size: Long, val sha256: ByteArray)
@@ -23,7 +23,7 @@ internal enum class UpdateMessage {
 }
 
 internal object UpdateReleases {
-    private const val REPO = "ehsatn/EZcall"
+    private const val REPO = "Mortedza/MoPhone"
     private const val MAX_APK = 128L * 1024 * 1024
     private const val MAX_METADATA = 1024 * 1024
     private val versionPattern = Regex("""(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)""")
@@ -128,7 +128,7 @@ internal object UpdateReleases {
                 connection.instanceFollowRedirects = false
                 connection.connectTimeout = 12_000
                 connection.readTimeout = 20_000
-                connection.setRequestProperty("User-Agent", "EZcall Android")
+                connection.setRequestProperty("User-Agent", "MoPhone Android")
                 if (url.host == "api.github.com") {
                     connection.setRequestProperty("Accept", "application/vnd.github+json")
                     connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")

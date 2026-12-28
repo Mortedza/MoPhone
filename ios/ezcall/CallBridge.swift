@@ -19,7 +19,7 @@ final class CallBridge: NSObject {
     private(set) var audioActive = false
     private let provider: CXProvider
     private let controller = CXCallController()
-    private let logger = Logger(subsystem: "app.xcall.relay", category: "CallKit")
+    private let logger = Logger(subsystem: "com.mortedza.mophone", category: "CallKit")
     private var entries = [UUID: Entry]()
     private var answering: CXAnswerCallAction?
     private var holds = [UUID: CXSetHeldCallAction]()
@@ -215,7 +215,7 @@ final class CallBridge: NSObject {
             Task { @MainActor in
                 guard let self, self.entries[id]?.appEndAction == actionID else { return }
                 self.entries[id]?.appEndAction = nil
-                self.logger.info("EasyCall end transaction rejected")
+                self.logger.info("MoPhone end transaction rejected")
                 self.relay?.phoneCallEndFailed(id)
             }
         }
@@ -317,7 +317,7 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
     func provider(_ provider: CXProvider, timedOutPerforming action: CXAction) {
         if let end = action as? CXEndCallAction, entries[end.callUUID]?.appEndAction == end.uuid {
             entries[end.callUUID]?.appEndAction = nil
-            logger.info("EasyCall end transaction timed out")
+            logger.info("MoPhone end transaction timed out")
             relay?.phoneCallEndFailed(end.callUUID)
         }
         if let held = action as? CXSetHeldCallAction, holds[held.callUUID] === held {
@@ -356,12 +356,12 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
                 relay?.callPresentationEnded(id)
             } else {
                 let otherCall = controller.callObserver.calls.contains { $0.uuid != id && !$0.hasEnded }
-                logger.notice("Forwarding end action (requested in EasyCall=\(fromApp, privacy: .public), another call=\(otherCall, privacy: .public))")
+                logger.notice("Forwarding end action (requested in MoPhone=\(fromApp, privacy: .public), another call=\(otherCall, privacy: .public))")
                 relay?.callHangUp(id)
             }
             relay?.phoneCallEnded(id)
         } else {
-            logger.debug("CallKit end action has no live EasyCall entry")
+            logger.debug("CallKit end action has no live MoPhone entry")
         }
         action.fulfill()
     }

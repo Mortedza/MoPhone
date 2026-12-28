@@ -87,7 +87,7 @@ struct CallBackMissedCallIntent: AppIntent {
         let relay = RelayController.shared
         await relay.waitUntilVaultReady()
         guard let call = relay.data.missedCalls.first else {
-            return .result(dialog: "EasyCall hasn’t recorded any missed calls yet.")
+            return .result(dialog: "MoPhone hasn’t recorded any missed calls yet.")
         }
         guard let number = siriPhoneNumber(call.address) else {
             return .result(dialog: "This recent call doesn’t have a phone number.")
@@ -98,7 +98,7 @@ struct CallBackMissedCallIntent: AppIntent {
         } else {
             _ = try await connectedSiriRelay()
             relay.siriDestination = .confirmCallback(number)
-            return .result(dialog: "Confirm the phone number in EasyCall.")
+            return .result(dialog: "Confirm the phone number in MoPhone.")
         }
         _ = try await connectedSiriRelay()
         guard relay.canDial else {
@@ -197,7 +197,7 @@ struct ChooseCallRecipientIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         RelayController.shared.siriDestination = .call
-        return .result(dialog: "Choose a contact to call in EasyCall.")
+        return .result(dialog: "Choose a contact to call in MoPhone.")
     }
 }
 
@@ -210,7 +210,7 @@ struct ComposeAndroidSMSIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         RelayController.shared.siriDestination = .message
-        return .result(dialog: "Choose a recipient and write your message in EasyCall.")
+        return .result(dialog: "Choose a recipient and write your message in MoPhone.")
     }
 }
 
@@ -254,8 +254,8 @@ private func dialThroughSiri(_ relay: RelayController, number: String) -> Intent
     let needsWarning = relay.needsHandsetAudioWarning
     let needsMicrophone = relay.audioMode == .twoWay && RelayMicrophonePermission.current != .granted
     relay.dial(number)
-    if relay.dialSIMChoice != nil { return "Choose the SIM in EasyCall to continue." }
-    if needsWarning { return "Confirm the call in EasyCall. You may need to use the Android phone for audio." }
+    if relay.dialSIMChoice != nil { return "Choose the SIM in MoPhone to continue." }
+    if needsWarning { return "Confirm the call in MoPhone. You may need to use the Android phone for audio." }
     if needsMicrophone { return "Allow microphone access in iPhone Settings to make calls." }
     return "Call requested through Android."
 }
@@ -292,7 +292,7 @@ struct SendAndroidSMSIntent: AppIntent {
             return .result(dialog: "Turn on Send SMS in ezcall on the sending phone.")
         }
         guard !relay.sendingSMS else {
-            return .result(dialog: "EasyCall is already sending an SMS. Try again when it finishes.")
+            return .result(dialog: "MoPhone is already sending an SMS. Try again when it finishes.")
         }
         try Task.checkCancellation()
         let result = await withCheckedContinuation { (continuation: CheckedContinuation<(Bool, String)?, Never>) in
@@ -302,7 +302,7 @@ struct SendAndroidSMSIntent: AppIntent {
             if request == nil { continuation.resume(returning: nil) }
         }
         guard let (sent, detail) = result else {
-            return .result(dialog: "EasyCall couldn’t start sending this SMS. Check the recipient and try again in EasyCall.")
+            return .result(dialog: "MoPhone couldn’t start sending this SMS. Check the recipient and try again in MoPhone.")
         }
         return sent
             ? .result(dialog: "SMS sent from Android.")
@@ -404,27 +404,27 @@ private struct SiriRelayError: Error, CustomLocalizedStringResourceConvertible {
 @MainActor
 private func connectedSiriRelay() async throws -> RelayController {
     if await IOSUpdatePolicy.requiresUpdateForExternalAction() {
-        throw SiriRelayError(localizedStringResource: "Update EasyCall in the App Store to continue.")
+        throw SiriRelayError(localizedStringResource: "Update MoPhone in the App Store to continue.")
     }
     let relay = RelayController.shared
     await relay.waitUntilVaultReady()
     guard relay.isPaired else {
-        throw SiriRelayError(localizedStringResource: "Link your Android to EasyCall first.")
+        throw SiriRelayError(localizedStringResource: "Link your Android to MoPhone first.")
     }
     let deadline = ContinuousClock.now + .seconds(12)
     while relay.status != .connected || !relay.receivedCapabilities || relay.awaitingSIMStatus {
         switch relay.status {
         case .bluetoothOff, .denied, .unsupported, .unavailable:
-            throw SiriRelayError(localizedStringResource: "Check Bluetooth in EasyCall and try again.")
+            throw SiriRelayError(localizedStringResource: "Check Bluetooth in MoPhone and try again.")
         default:
             guard ContinuousClock.now < deadline else {
-                throw SiriRelayError(localizedStringResource: "EasyCall couldn’t connect to your Android.")
+                throw SiriRelayError(localizedStringResource: "MoPhone couldn’t connect to your Android.")
             }
             try await Task.sleep(for: .milliseconds(200))
         }
     }
     if IOSUpdatePolicy.requiresCachedUpdate {
-        throw SiriRelayError(localizedStringResource: "Update EasyCall in the App Store to continue.")
+        throw SiriRelayError(localizedStringResource: "Update MoPhone in the App Store to continue.")
     }
     return relay
 }

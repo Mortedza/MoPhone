@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>EasyCall VPN</string>
+    <string>MoPhone VPN</string>
     <key>NSExtension</key>
     <dict>
         <key>NSExtensionPointIdentifier</key>

@@ -5,7 +5,7 @@ import NetworkExtension
 @MainActor
 final class SenderTunnel: ObservableObject {
     static let shared = SenderTunnel()
-    private var providerID: String { (Bundle.main.bundleIdentifier ?? "app.xcall.relay") + ".tunnel" }
+    private var providerID: String { (Bundle.main.bundleIdentifier ?? "com.mortedza.mophone") + ".tunnel" }
     private var manager: NETunnelProviderManager?
     private var observer: AnyCancellable?
     private var pending: String?
@@ -113,10 +113,10 @@ final class SenderTunnel: ObservableObject {
                 let profile = manager ?? NETunnelProviderManager()
                 let config = NETunnelProviderProtocol()
                 config.providerBundleIdentifier = providerID
-                config.serverAddress = "EasyCall"
+                config.serverAddress = "MoPhone"
                 config.disconnectOnSleep = false
                 profile.protocolConfiguration = config
-                profile.localizedDescription = "EasyCall"
+                profile.localizedDescription = "MoPhone"
                 profile.isEnabled = true
                 try await profile.saveToPreferences()
                 try await profile.loadFromPreferences()

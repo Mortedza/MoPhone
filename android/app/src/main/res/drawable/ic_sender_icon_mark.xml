@@ -4,7 +4,8 @@
     android:viewportWidth="256"
     android:viewportHeight="256">
     <group android:translateX="32" android:translateY="32">
-        <path android:fillColor="@color/launcher_background"
-            android:pathData="@string/ezcall_mark_path" />
+        <path android:strokeColor="@color/launcher_background" android:strokeWidth="21"
+            android:strokeLineCap="round" android:fillColor="@android:color/transparent"
+            android:pathData="M 59,52 C 66,91 104,128 141,135 M 53,52 L 65,47 M 136,139 L 146,126" />
     </group>
 </vector>

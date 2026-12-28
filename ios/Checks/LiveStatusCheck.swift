@@ -176,11 +176,11 @@ enum LiveStatusCheck {
         let rawPhone = WidgetConnection.HistoryAction(kind: .call, section: .calls, token: "+12025550123")
         precondition(WidgetConnection.HistoryAction(url: rawPhone.url) == nil)
 
-        let normal = "group.app.xcall.relay"
-        precondition(WidgetConnection.groupIdentifiers(bundleID: "app.xcall.relay.widgets", configured: normal) == [normal])
-        for bundleID in ["app.xcall.relay.TEAM", "app.xcall.relay.TEAM.widgets"] {
+        let normal = "group.com.mortedza.mophone"
+        precondition(WidgetConnection.groupIdentifiers(bundleID: "com.mortedza.mophone.widgets", configured: normal) == [normal])
+        for bundleID in ["com.mortedza.mophone.TEAM", "com.mortedza.mophone.TEAM.widgets"] {
             precondition(WidgetConnection.groupIdentifiers(bundleID: bundleID, configured: normal) ==
-                         ["group.app.xcall.relay.TEAM", normal])
+                         ["group.com.mortedza.mophone.TEAM", normal])
         }
     }
 }

@@ -1984,6 +1984,7 @@ internal class RelayService : Service() {
         val packet = JSONObject().put("type", "sender_status")
             .put("battery", SenderNetwork.batteryPercent(battery)).put("network_allowed", allowed)
             .put(SenderNetwork.CELLULAR_SIGNAL_FIELD, SenderNetwork.cellularSignalLevel(signal))
+            .put("sim_signals", SenderSim.signalLines(this))
             .put("phone_tools", phoneTools.snapshot(radioStatus))
         val outgoing = Feature.SEND_SMS.active(this) || Feature.CONTROL.active(this)
         if (outgoing || Feature.CALLS.active(this)) {
@@ -4905,12 +4906,7 @@ internal class RelayService : Service() {
 
     private fun requestCallWake(id: String) {
         if (!Feature.CALLS.active(this) || !controlAllowed(permission.ANSWER_PHONE_CALLS)) return
-        // An idle iOS WebRTC session can be suspended while the sender still sees it as open.
-        val channel = transport
-        val connected = channel?.links()?.filterNot(channel::needsRemoteWake)?.mapTo(mutableSetOf()) { it.id }.orEmpty()
-        // The relay already holds the active, unpaused credentials. Only pass disposable copies to Push.
-        val wakeKeys = credentials.filterNot { it.id in connected }.map { it.key.copyOf() }
-        VoipPush.ring(id, wakeKeys)
+        // MoPhone 0.1.0 has no remote push wake-up.
         prepareCallConnection()
     }
 

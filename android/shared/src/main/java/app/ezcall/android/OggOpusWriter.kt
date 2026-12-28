@@ -130,7 +130,7 @@ internal class OggOpusWriter(
     }
 
     private fun opusTags(): ByteArray {
-        val vendor = "EZcall".toByteArray(Charsets.UTF_8)
+        val vendor = "MoPhone".toByteArray(Charsets.UTF_8)
         return ByteBuffer.allocate(8 + 4 + vendor.size + 4).order(ByteOrder.LITTLE_ENDIAN).apply {
             put("OpusTags".toByteArray(Charsets.US_ASCII))
             putInt(vendor.size)

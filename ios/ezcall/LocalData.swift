@@ -872,7 +872,7 @@ enum LocalVault {
 
     private static let query: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "app.xcall.relay.pairing",
+        kSecAttrService as String: "com.mortedza.mophone.pairing",
         kSecAttrAccount as String: "android"
     ]
 

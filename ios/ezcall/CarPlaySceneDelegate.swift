@@ -28,7 +28,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         relay.start()
         let initial = currentContent()
         content = initial
-        let root = CPListTemplate(title: "EasyCall", sections: sections(for: initial))
+        let root = CPListTemplate(title: "MoPhone", sections: sections(for: initial))
         list = root
         interfaceController.setRootTemplate(root, animated: false, completion: nil)
         observation = relay.objectWillChange.sink { [weak self] in
@@ -85,7 +85,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         if !relay.canDial { return "Turn on Call control in ezcall on Android to call from iPhone." }
         if relay.phoneCall != nil || relay.activeCall != nil || relay.hasPendingDial { return "Finish your current call first." }
         if relay.awaitingSIMStatus { return "Waiting for your Android to connect" }
-        if relay.audioMode != .twoWay { return "Enable Two-way Call Audio in EasyCall on the sending Android to make calls." }
+        if relay.audioMode != .twoWay { return "Enable Two-way Call Audio in MoPhone on the sending Android to make calls." }
         if RelayMicrophonePermission.current != .granted { return RelayController.outgoingMicrophoneRequired }
         return nil
     }

@@ -6,7 +6,7 @@ struct SenderControlError: Error, CustomLocalizedStringResourceConvertible {
 
 // The app process owns the Bluetooth session and updates the relay Live Activity.
 @available(iOS 18, *)
-struct SetEasyCallHotspotIntent: SetValueIntent, LiveActivityIntent {
+struct SetMoPhoneHotspotIntent: SetValueIntent, LiveActivityIntent {
     static let title: LocalizedStringResource = "Hotspot"
     static let openAppWhenRun = false
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication

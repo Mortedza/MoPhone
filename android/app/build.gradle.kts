@@ -71,6 +71,8 @@ android {
     packaging.jniLibs.useLegacyPackaging = true
     buildTypes {
         release {
+            // Installable CI build. Replace with a persistent private release key before public updates.
+            signingConfig = signingConfigs.getByName("debug")
             when (providers.gradleProperty("senderAbi").getOrElse("arm")) {
                 "arm" -> ndk.abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))
                 "arm64" -> ndk.abiFilters.add("arm64-v8a")
@@ -91,11 +93,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.ezcall.android"
+        applicationId = "com.mortedza.mophone.sender"
         minSdk = 26
         targetSdk = 36
-        versionCode = 94
-        versionName = "0.1.91"
+        versionCode = 1
+        versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

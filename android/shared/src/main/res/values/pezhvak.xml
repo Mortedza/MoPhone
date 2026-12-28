@@ -34,7 +34,7 @@
         <item>Update both apps for the microphone test. The older test checks only the number exchange.</item>
         <item>Enable call alerts, call control and permission to answer on Sender.</item>
         <item>Set up two-way call audio on Sender. Check the selected setup method.</item>
-        <item>Start Shizuku on Sender and allow EZcall to use it.</item>
+        <item>Start Shizuku on Sender and allow MoPhone to use it.</item>
         <item>Allow microphone access on the receiving phone and check again.</item>
         <item>The control link works but the audio channel is unavailable. Check the selected audio route on Sender.</item>
         <item>This Sender does not support SIM call audio with this setup.</item>

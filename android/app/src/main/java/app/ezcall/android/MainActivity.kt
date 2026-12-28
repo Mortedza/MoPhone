@@ -752,7 +752,7 @@ class MainActivity : AppCompatActivity() {
     private fun fullScreenCallsAllowed() = Build.VERSION.SDK_INT < 34 ||
         getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
-    // As the phone app, EZcall shows incoming calls itself: it needs notifications and, from Android 14, full-screen access.
+    // As the phone app, MoPhone shows incoming calls itself: it needs notifications and, from Android 14, full-screen access.
     private fun ensureCallAlerts() {
         if (!callNotificationsAllowed()) {
             val preferences = getPreferences(MODE_PRIVATE)
@@ -3183,7 +3183,7 @@ class MainActivity : AppCompatActivity() {
         ModalSheetBuilder(this).setTitle(if (limited) R.string.s_connection_report_daily else R.string.s_report_save)
             .setMessage(R.string.s_report_file_notice)
             .setNegativeButton(R.string.ez_cancel, null)
-            .setPositiveButton(R.string.s_report_save) { _, _ -> saveReport.launch("EZcall-report.json") }
+            .setPositiveButton(R.string.s_report_save) { _, _ -> saveReport.launch("MoPhone-report.json") }
             .show()
     }
 

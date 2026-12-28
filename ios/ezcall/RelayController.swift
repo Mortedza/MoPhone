@@ -331,6 +331,10 @@ final class RelayController: NSObject, ObservableObject {
     typealias SimRoutes = RelaySIMRoutes
 
     struct SenderStatus: Decodable {
+        struct SIMSignal: Decodable {
+            let slot: Int
+            let signal: Int?
+        }
         let vpn_allowed: Bool?
         let vpn_tunnel: Bool?
         let vpn_host: String?
@@ -345,6 +349,7 @@ final class RelayController: NSObject, ObservableObject {
         private let internet_toggle: Bool?
         private let mobile_data: Bool?
         private let cellular_signal: Int?
+        private let sim_signals: [SIMSignal]?
         let sim_routes: SimRoutes?
         let phone_tools: PhoneToolsStatus?
 
@@ -368,6 +373,16 @@ final class RelayController: NSObject, ObservableObject {
                 return lines.prefix(8).map { line in
                     .init(label: line.label, signal: line.signal, networkType: line.network,
                           isDataLine: tools.data_sim == line.id)
+                }
+            }
+            if let signals = sim_signals, !signals.isEmpty {
+                return signals.prefix(8).map { line in
+                    .init(label: "SIM \(line.slot)", signal: line.signal, networkType: nil, isDataLine: false)
+                }
+            }
+            if let routes = sim_routes, !routes.lines.isEmpty {
+                return routes.lines.prefix(8).map { line in
+                    .init(label: line.label, signal: nil, networkType: nil, isDataLine: false)
                 }
             }
             return cellular_signal.map { [.init(label: "", signal: $0, networkType: nil, isDataLine: false)] }
@@ -610,7 +625,7 @@ final class RelayController: NSObject, ObservableObject {
     private let audioRx = CBUUID(string: "1C79EA13-64D7-4F93-94EE-881ACB0D5E74")
     private let audioTx = CBUUID(string: "1C79EA14-64D7-4F93-94EE-881ACB0D5E74")
     private let decoder = JSONDecoder()
-    private let logger = Logger(subsystem: "app.xcall.relay", category: "Relay")
+    private let logger = Logger(subsystem: "com.mortedza.mophone", category: "Relay")
     private let lastSyncPreference = "ezcall.lastSuccessfulSync"
 
     @Published private(set) var status = Status.unlinked {
@@ -941,7 +956,7 @@ final class RelayController: NSObject, ObservableObject {
     private var vaultRead = false
     private lazy var calls = CallBridge()
     private var voipRegistry: PKPushRegistry?
-    private let persistQueue = DispatchQueue(label: "app.xcall.relay.persist", qos: .utility)
+    private let persistQueue = DispatchQueue(label: "com.mortedza.mophone.persist", qos: .utility)
     private var pendingPersist: DispatchWorkItem?
     private var persistWritesInFlight = 0
     private var persistBackgroundTask = UIBackgroundTaskIdentifier.invalid
@@ -1010,7 +1025,7 @@ final class RelayController: NSObject, ObservableObject {
             case "UPDATE": return senderHealthText("Update both apps for the microphone test. The older test checks only the number exchange.")
             case "CONTROL": return senderHealthText("Enable call alerts, call control and permission to answer on Sender.")
             case "SETUP": return senderHealthText("Set up two-way call audio on Sender. Check the selected setup method.")
-            case "SHIZUKU": return senderHealthText("Start Shizuku on Sender and allow EZcall to use it.")
+            case "SHIZUKU": return senderHealthText("Start Shizuku on Sender and allow MoPhone to use it.")
             case "MIC": return senderHealthText("Allow microphone access on the receiving phone and check again.")
             case "MEDIA": return senderHealthText("The control link works but the audio channel is unavailable. Check the selected audio route on Sender.")
             case "UNSUPPORTED": return senderHealthText("This Sender does not support SIM call audio with this setup.")
@@ -1980,6 +1995,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     func uploadDiagnosticReport(_ data: Data) async -> Bool {
+        guard internetFeatureEnabled else { return false }
         guard !reportCoolingDown else { return false }
         let prefs = UserDefaults.standard
         let install = prefs.string(forKey: "diagnostic.install") ?? UUID().uuidString.lowercased()
@@ -2117,18 +2133,8 @@ final class RelayController: NSObject, ObservableObject {
 
     private func requestDialSIMIfNeeded(_ number: String, systemUI: Bool, sceneID: String?) -> Bool {
         guard let routes = senderStatus?.sim_routes else { return false }
-        let alwaysAsk = UserDefaults.standard.bool(forKey: SimRoutes.alwaysAskPreference)
-        guard routes.requiresCallChoice(alwaysAsk: alwaysAsk) else {
-            if routes.canUseCallDefault { return false }
-            report("Set the default calling SIM in Settings on the sending Android phone.")
-            return true
-        }
-        let background = UIApplication.shared.applicationState != .active
-        dialSIMChoice = DialSIMChoice(number: number, prefersSystemUI: systemUI, sceneID: sceneID,
-                                      deadline: background ? ContinuousClock.now + .seconds(45) : nil)
-        if background {
-            alert(ezText("Open EasyCall to choose the SIM for this call."), title: ezText("Choose SIM"), id: "dial-sim-choice")
-        }
+        if routes.canUseCallDefault { return false }
+        report("Set the default calling SIM in Settings on the sending Android phone.")
         return true
     }
 
@@ -2391,7 +2397,7 @@ final class RelayController: NSObject, ObservableObject {
         if saveLocalState(next) {
             if read { removeSMSNotifications(for: changed) }
             if manual, isPaired, !local.mirrorRead, changed.contains(where: { $0.direction == "in" }) {
-                notice = ezText("Read changes apply on this iPhone. Turn on Sync SMS read status in EZcall Sender to update Android messages.")
+                notice = ezText("Read changes apply on this iPhone. Turn on Sync SMS read status in MoPhone Sender to update Android messages.")
             }
             flushSMSRead()
         }
@@ -2770,6 +2776,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func postPushRoute(_ route: String, token: String, revoke: Bool) async -> Bool {
+        guard internetFeatureEnabled else { return false }
         let url = URL(string: "https://ezcall-push.chbkn.dev/v1/device")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -3001,7 +3008,7 @@ final class RelayController: NSObject, ObservableObject {
                 if handsetDial == nil {
                     handsetDial = (number, nil, true, nil)
                     if !appIsActive {
-                        alert(ezText("Open EasyCall to continue this call using the Android phone for audio."),
+                        alert(ezText("Open MoPhone to continue this call using the Android phone for audio."),
                               title: ezText("Call Audio Unavailable"), id: "handset-audio-warning")
                     }
                 }
@@ -3584,7 +3591,10 @@ final class RelayController: NSObject, ObservableObject {
     private var relayRetryUntil = Date.distantPast
     @Published private(set) var internetConnected = false
 
+    private let internetFeatureEnabled = false
+
     private func scheduleInternet(urgent: Bool = false) {
+        guard internetFeatureEnabled else { return }
         guard shouldConnect, !isPairing, pairing != nil, handshake == .idle, internet == nil else { return }
         if urgent { internetTimer?.invalidate(); internetTimer = nil }
         guard internetTimer == nil else { return }
@@ -3641,6 +3651,7 @@ final class RelayController: NSObject, ObservableObject {
     }
 
     private func startInternet() {
+        guard internetFeatureEnabled else { return }
         guard shouldConnect, !isPairing, pairing != nil, internet == nil, handshake == .idle else { return }
         if hubsTried == 0 && relayRetryUntil > Date() { preferredHub = 0 }
         else if hubsTried == 0, internetFailure == nil, let fastest = InternetLink.fastest { preferredHub = fastest }
@@ -3816,7 +3827,7 @@ final class RelayController: NSObject, ObservableObject {
 
     // UserNotifications can synchronously wait for a daemon reply. Keep those waits off the
     // main actor and preserve enqueue order when a new message follows a clear or re-pair.
-    private let notificationQueue = DispatchQueue(label: "app.xcall.relay.notifications", qos: .userInitiated)
+    private let notificationQueue = DispatchQueue(label: "com.mortedza.mophone.notifications", qos: .userInitiated)
 
     private func removeNotifications(_ ids: [String], deliveredOnly: Bool = false) {
         guard !ids.isEmpty else { return }
@@ -3833,7 +3844,7 @@ final class RelayController: NSObject, ObservableObject {
 
     private func healthAlert(_ id: String, _ text: String, delay: TimeInterval = 0) {
         let content = UNMutableNotificationContent()
-        content.title = "EZcall"
+        content.title = "MoPhone"
         content.body = text
         content.sound = .default
         let trigger = delay > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false) : nil
@@ -4341,7 +4352,7 @@ final class RelayController: NSObject, ObservableObject {
         protectedDataBecameAvailable()
         await waitUntilVaultReady()
         guard isPaired, let pairingID = widgetPairingID else {
-            throw SenderControlError(localizedStringResource: "Link your Android to EasyCall first.")
+            throw SenderControlError(localizedStringResource: "Link your Android to MoPhone first.")
         }
         tryConnect()
         let deadline = ContinuousClock.now + .seconds(8)
@@ -4350,7 +4361,7 @@ final class RelayController: NSObject, ObservableObject {
             try await Task.sleep(for: .milliseconds(200))
         }
         guard status == .connected, handshake == .authenticated else {
-            throw SenderControlError(localizedStringResource: "EasyCall couldn’t connect to your Android.")
+            throw SenderControlError(localizedStringResource: "MoPhone couldn’t connect to your Android.")
         }
         guard widgetPairingID == pairingID else {
             throw SenderControlError(localizedStringResource: "This action is unavailable on the sending phone.")
@@ -4396,7 +4407,7 @@ final class RelayController: NSObject, ObservableObject {
 
     func setPhoneToolFromControl(_ tool: PhoneToolDestination, enabled requestedValue: Bool?) async throws {
         if await IOSUpdatePolicy.requiresUpdateForExternalAction() {
-            throw SenderControlError(localizedStringResource: "Update EasyCall in the App Store to continue.")
+            throw SenderControlError(localizedStringResource: "Update MoPhone in the App Store to continue.")
         }
         if tool == .hotspot {
             try await setSenderNetworkFromControl(.hotspot, enabled: requestedValue)
@@ -6405,7 +6416,7 @@ final class RelayController: NSObject, ObservableObject {
         }
         if outcome.reportDownloadError {
             recordingDownloadError = reason == .background
-                ? ezText("Download stopped because EasyCall left the foreground. Keep the app open and try again.")
+                ? ezText("Download stopped because MoPhone left the foreground. Keep the app open and try again.")
                 : ezText("Transfer failed. Keep both phones on the same Wi-Fi and try again.")
             recordingDownloadErrorID = outcome.failedDownloadID
         }

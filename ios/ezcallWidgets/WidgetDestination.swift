@@ -1,9 +1,9 @@
 import Foundation
 
 enum WidgetDestination: String {
-    case calls = "app.xcall.relay.widget://calls"
-    case messages = "app.xcall.relay.widget://messages"
-    case status = "app.xcall.relay.widget://status"
+    case calls = "com.mortedza.mophone.widget://calls"
+    case messages = "com.mortedza.mophone.widget://messages"
+    case status = "com.mortedza.mophone.widget://status"
 
     var url: URL { URL(string: rawValue)! }
 }

@@ -27,6 +27,6 @@
     <string name="ez_link_check_allow">Check Bluetooth permissions in Android settings. On older phones check Location access too.</string>
     <string name="ez_link_check_pair">Check that both apps show the intended paired phone.</string>
     <string name="ez_link_check_restricted">Android restricts background activity. Keep both apps open and retry.</string>
-    <string name="ez_link_check_reply">Open EasyCall on the other phone and retry.</string>
+    <string name="ez_link_check_reply">Open MoPhone on the other phone and retry.</string>
     <string name="ez_link_check_near">Bring the phones closer and retry with both apps open.</string>
 </resources>

@@ -387,8 +387,12 @@ internal fun reportPreferences(context: Context) =
 internal fun reportCoolingDown(context: Context) =
     reportPreferences(context).getLong("next", 0L) > System.currentTimeMillis()
 
+private const val remoteReportsEnabled = false
+
 internal fun uploadDiagnosticReport(context: Context, report: ByteArray, legacy: (() -> ByteArray)? = null,
                                     previous: (() -> ByteArray)? = null): Boolean {
+    // The MoPhone release has no diagnostic upload service.
+    if (!remoteReportsEnabled) return false
     if (reportCoolingDown(context)) return false
     val prefs = reportPreferences(context)
     val install = prefs.getString("install", null) ?: UUID.randomUUID().toString().also {
