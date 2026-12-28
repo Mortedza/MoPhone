@@ -2708,7 +2708,7 @@ private struct RelaySettings: View {
                 } label: {
                     settingsLabel("Permissions", systemImage: "hand.raised")
                 }
-                Link(destination: URL(string: "https://github.com/Mortedza/MoPhone/blob/main/docs/privacy.html")!) {
+                Link(destination: URL(string: "https://github.com/Mortedza/MoPhone/blob/main/docs/PRIVACY.md")!) {
                     Label(language == .fa ? "حریم خصوصی" : "Privacy Policy", systemImage: "lock.shield")
                 }
                 Button { confirmBugReport = true } label: {

@@ -19,4 +19,6 @@ Install the Sender on the Android phone and the signed receiver IPA on the iPhon
 
 ## Source and attribution
 
+Read the [MoPhone privacy note](docs/PRIVACY.md) for the data handled by this version.
+
 MoPhone is based on [EZcall by ehsatn](https://github.com/ehsatn/EZcall). Its MIT license and third-party notices remain in [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md). The receiver source is in `ios/`; the Android Sender source is in `android/app/` and `android/shared/`. Other upstream components remain in the repository as source history but are outside the MoPhone 0.1.0 distribution.
