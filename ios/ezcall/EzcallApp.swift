@@ -7,7 +7,6 @@ import Intents
 import SwiftUI
 import UIKit
 import OSLog
-import Security
 import UserNotifications
 
 extension SMSAlertTone {
@@ -3108,15 +3107,16 @@ private struct RelaySettings: View {
                     Label("Import Contacts to MoPhone", systemImage: "person.crop.circle.badge.plus")
                 }
                 Button {
-                    guard InstalledCapability.has("com.apple.developer.siri") else {
-                        permissionIssue = language == .fa
-                            ? "نسخهٔ نصب‌شده مجوز Siri ندارد. هنگام امضای MoPhone در myud، قابلیت Siri را فعال کنید."
-                            : "The installed IPA lacks the Siri entitlement. Enable Siri for MoPhone when signing in myud."
-                        return
-                    }
                     if siriAccess == .notDetermined {
                         INPreferences.requestSiriAuthorization { result in
-                            Task { @MainActor in siriAccess = result }
+                            Task { @MainActor in
+                                siriAccess = result
+                                if result != .authorized {
+                                    permissionIssue = language == .fa
+                                        ? "دسترسی Siri فعال نشد. تنظیمات Siri را بررسی کنید و هنگام امضای MoPhone در myud، قابلیت Siri را فعال کنید."
+                                        : "Siri access was not enabled. Check Siri settings and enable the Siri capability when signing MoPhone in myud."
+                                }
+                            }
                         }
                     } else {
                         openSettings()
@@ -3186,14 +3186,6 @@ private struct RelaySettings: View {
     }
 }
 
-private enum InstalledCapability {
-    static func has(_ name: String) -> Bool {
-        guard let task = SecTaskCreateFromSelf(nil),
-              let value = SecTaskCopyValueForEntitlement(task, name as CFString, nil) else { return false }
-        return (value as? Bool) == true
-    }
-}
-
 @available(iOS 18.0, *)
 private struct PasscodeAutoFillPermission: View {
     @ObservedObject var relay: RelayController
@@ -3205,12 +3197,6 @@ private struct PasscodeAutoFillPermission: View {
 
     var body: some View {
         Button {
-            guard InstalledCapability.has("com.apple.developer.authentication-services.autofill-credential-provider") else {
-                issue = Locale.current.language.languageCode?.identifier == "fa"
-                    ? "نسخهٔ نصب‌شده مجوز AutoFill ندارد. هنگام امضا در myud، این قابلیت را برای MoPhone و افزونهٔ آن فعال کنید."
-                    : "The installed IPA lacks the AutoFill entitlement. Enable AutoFill for MoPhone and its extension when signing in myud."
-                return
-            }
             Task {
                 requesting = true
                 defer { requesting = false }
@@ -3239,10 +3225,6 @@ private struct PasscodeAutoFillPermission: View {
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
-            guard InstalledCapability.has("com.apple.developer.authentication-services.autofill-credential-provider") else {
-                enabled = false
-                return
-            }
             enabled = await ASCredentialIdentityStore.shared.state().isEnabled
             if enabled { relay.refreshPasscodes() }
         }
