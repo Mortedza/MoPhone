@@ -1413,7 +1413,7 @@ internal class RelayService : Service() {
             bluetoothOff -> R.string.s_relay_wait_bt
             else -> R.string.s_relay_notice_wait
         }
-        val notification = Notification.Builder(this, channel.id).setSmallIcon(R.drawable.ic_ezcall_notification)
+        val notification = Notification.Builder(this, channel.id).setSmallIcon(R.drawable.ic_mophone_notification)
             .setContentTitle(ezcallContext().getString(R.string.ez_brand))
             .setContentText(ezcallContext().getString(status))
             .setContentIntent(main).setVisibility(Notification.VISIBILITY_SECRET)
@@ -5514,7 +5514,7 @@ internal fun RelayService.Call.canShowHandsetAudio(routedCall: String?, legacyRi
 
 private fun Context.postResumeNotice(message: Int = R.string.s_relay_resume_notice) =
     resumeNotice(MainActivity::class.java, "relay_resume", R.string.s_relay_resume_channel,
-        R.drawable.ic_ezcall_notification, R.string.ez_brand, message)
+        R.drawable.ic_mophone_notification, R.string.ez_brand, message)
 
 internal class RelayBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

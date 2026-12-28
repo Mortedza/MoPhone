@@ -7,6 +7,7 @@ import Intents
 import SwiftUI
 import UIKit
 import OSLog
+import Security
 import UserNotifications
 
 extension SMSAlertTone {
@@ -1161,10 +1162,11 @@ private struct PairView: View {
         ScrollView {
             VStack(spacing: 36) {
                 VStack(spacing: 14) {
-                    Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-                        .font(.system(size: 64))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(.tint)
+                    Image("MoPhoneLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 84, height: 84)
+                        .clipShape(RoundedRectangle(cornerRadius: 19))
                         .accessibilityHidden(true)
                     Text("Link Your Android")
                         .font(.largeTitle.bold())
@@ -2639,17 +2641,32 @@ private struct RelaySettings: View {
     @AppStorage(SMSAlertTone.preference) private var smsAlertTone = SMSAlertTone.system
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var confirmForget = false
     @State private var showLiveStatusError = false
     @State private var confirmBugReport = false
     @State private var sendingBugReport = false
     @State private var bugReportStatus: LocalizedStringKey?
     @State private var importingDeviceContacts = false
+    @State private var contactsAccess = CNContactStore.authorizationStatus(for: .contacts)
+    @State private var siriAccess = INPreferences.siriAuthorizationStatus()
+    @State private var permissionIssue: String?
 
     @AppStorage(EzcallLanguage.preference) private var language = EzcallLanguage.en
 
     var body: some View {
         Form {
+            Section {
+                HStack(spacing: 12) {
+                    Image("MoPhoneLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 48, height: 48)
+                        .clipShape(RoundedRectangle(cornerRadius: 11))
+                    Text("MoPhone").font(.headline)
+                }
+                .accessibilityElement(children: .combine)
+            }
             Section {
                 AppLockSetting()
             }
@@ -3071,25 +3088,45 @@ private struct RelaySettings: View {
                     Button { relay.requestMicrophone() } label: { Label("Allow Microphone", systemImage: "mic") }
                 }
                 Button {
-                    if CNContactStore.authorizationStatus(for: .contacts) == .notDetermined {
-                        Task { _ = try? await CNContactStore().requestAccess(for: .contacts) }
+                    if contactsAccess == .notDetermined {
+                        Task {
+                            do { _ = try await CNContactStore().requestAccess(for: .contacts) }
+                            catch { permissionIssue = error.localizedDescription }
+                            contactsAccess = CNContactStore.authorizationStatus(for: .contacts)
+                        }
                     } else {
                         openSettings()
                     }
                 } label: {
-                    Label("iPhone Contacts", systemImage: "person.crop.circle")
+                    LabeledContent {
+                        Text(LocalizedStringKey(contactAccessLabel))
+                    } label: {
+                        Label("iPhone Contacts", systemImage: "person.crop.circle")
+                    }
                 }
                 Button { importingDeviceContacts = true } label: {
                     Label("Import Contacts to MoPhone", systemImage: "person.crop.circle.badge.plus")
                 }
                 Button {
-                    if INPreferences.siriAuthorizationStatus() == .notDetermined {
-                        INPreferences.requestSiriAuthorization { _ in }
+                    guard InstalledCapability.has("com.apple.developer.siri") else {
+                        permissionIssue = language == .fa
+                            ? "نسخهٔ نصب‌شده مجوز Siri ندارد. هنگام امضای MoPhone در myud، قابلیت Siri را فعال کنید."
+                            : "The installed IPA lacks the Siri entitlement. Enable Siri for MoPhone when signing in myud."
+                        return
+                    }
+                    if siriAccess == .notDetermined {
+                        INPreferences.requestSiriAuthorization { result in
+                            Task { @MainActor in siriAccess = result }
+                        }
                     } else {
                         openSettings()
                     }
                 } label: {
-                    Label("Siri Calling", systemImage: "waveform")
+                    LabeledContent {
+                        Text(siriAccess == .authorized ? "Allowed" : "Off")
+                    } label: {
+                        Label("Siri Calling", systemImage: "waveform")
+                    }
                 }
             }
             if #available(iOS 18.0, *) {
@@ -3102,9 +3139,32 @@ private struct RelaySettings: View {
         }
         .navigationTitle("Permissions")
         .navigationBarTitleDisplayMode(.inline)
+        .task { refreshPermissionStates() }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { refreshPermissionStates() }
+        }
+        .alert("Permission unavailable", isPresented: Binding(
+            get: { permissionIssue != nil },
+            set: { if !$0 { permissionIssue = nil } }
+        )) {
+            Button("OK", role: .cancel) { permissionIssue = nil }
+        } message: {
+            Text(permissionIssue ?? "")
+        }
         .sheet(isPresented: $importingDeviceContacts) {
             ContactImportReview(relay: relay, target: .easyCall)
         }
+    }
+
+    private func refreshPermissionStates() {
+        contactsAccess = CNContactStore.authorizationStatus(for: .contacts)
+        siriAccess = INPreferences.siriAuthorizationStatus()
+    }
+
+    private var contactAccessLabel: String {
+        if contactsAccess == .authorized { return "Allowed" }
+        if #available(iOS 18, *), contactsAccess == .limited { return language == .fa ? "محدود" : "Limited" }
+        return "Off"
     }
 
     private func settingsLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
@@ -3126,23 +3186,39 @@ private struct RelaySettings: View {
     }
 }
 
+private enum InstalledCapability {
+    static func has(_ name: String) -> Bool {
+        guard let task = SecTaskCreateFromSelf(nil),
+              let value = SecTaskCopyValueForEntitlement(task, name as CFString, nil) else { return false }
+        return (value as? Bool) == true
+    }
+}
+
 @available(iOS 18.0, *)
 private struct PasscodeAutoFillPermission: View {
     @ObservedObject var relay: RelayController
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @State private var enabled = false
     @State private var requesting = false
+    @State private var issue: String?
 
     var body: some View {
         Button {
+            guard InstalledCapability.has("com.apple.developer.authentication-services.autofill-credential-provider") else {
+                issue = Locale.current.language.languageCode?.identifier == "fa"
+                    ? "نسخهٔ نصب‌شده مجوز AutoFill ندارد. هنگام امضا در myud، این قابلیت را برای MoPhone و افزونهٔ آن فعال کنید."
+                    : "The installed IPA lacks the AutoFill entitlement. Enable AutoFill for MoPhone and its extension when signing in myud."
+                return
+            }
             Task {
                 requesting = true
                 defer { requesting = false }
-                if enabled {
-                    ASSettingsHelper.openCredentialProviderAppSettings(completionHandler: nil)
-                } else {
-                    enabled = await ASSettingsHelper.requestToTurnOnCredentialProviderExtension()
-                    if enabled { relay.refreshPasscodes() }
+                do {
+                    try await ASSettingsHelper.openVerificationCodeAppSettings()
+                } catch {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    issue = error.localizedDescription
                 }
             }
         } label: {
@@ -3153,9 +3229,22 @@ private struct PasscodeAutoFillPermission: View {
             }
         }
         .disabled(requesting)
+        .alert("Permission unavailable", isPresented: Binding(
+            get: { issue != nil },
+            set: { if !$0 { issue = nil } }
+        )) {
+            Button("OK", role: .cancel) { issue = nil }
+        } message: {
+            Text(issue ?? "")
+        }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
+            guard InstalledCapability.has("com.apple.developer.authentication-services.autofill-credential-provider") else {
+                enabled = false
+                return
+            }
             enabled = await ASCredentialIdentityStore.shared.state().isEnabled
+            if enabled { relay.refreshPasscodes() }
         }
     }
 }

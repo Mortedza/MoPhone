@@ -2,16 +2,16 @@
 
 MoPhone connects an iPhone receiver to an Android sender over a paired local Bluetooth link. The Android phone owns the SIM cards; the iPhone shows calls, messages, contacts and the sender's SIM signal levels.
 
-Version **0.1.0** installs separately from EZcall. The iPhone app uses `com.mortedza.mophone`; the Android Sender uses `com.mortedza.mophone.sender`. Calls and SMS use the Android phone's default SIM. Internet relay and remote push wake-up are disabled in this release.
+Version **0.2.0** installs separately from EZcall. The iPhone app uses `com.mortedza.mophone`; the Android Sender uses `com.mortedza.mophone.sender`. Calls and SMS use the Android phone's default SIM. Internet relay and remote push wake-up are disabled in this release.
 
 ## Builds
 
-Download the official [MoPhone 0.1.0 release](https://github.com/Mortedza/MoPhone/releases/tag/v0.1.0) for the iPhone IPA, Android ARM64 APK and SHA-256 checksums.
+Download the official [MoPhone 0.2.0 release](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.0) for the iPhone IPA, Android ARM64 APK and SHA-256 checksums.
 
 GitHub Actions builds two artifacts on pushes to `main`:
 
-- [Build MoPhone IPA](.github/workflows/ios-ipa.yml): `MoPhone-0.1.0-1-unsigned.ipa`. Sign this IPA with myud before installation. The IPA includes the iPhone app and its extensions.
-- [Build MoPhone Android Sender](.github/workflows/android.yml): `MoPhone-Sender-0.1.0-arm64.apk`. This first test build is signed with the CI debug key and is installable on ARM64 Android. A persistent private release key is needed for seamless future updates.
+- [Build MoPhone IPA](.github/workflows/ios-ipa.yml): `MoPhone-0.2.0-2-unsigned.ipa`. Sign this IPA with myud before installation. The IPA includes the iPhone app and its extensions. Siri Calling and SMS Code AutoFill require the corresponding capabilities in the signed app and AutoFill extension.
+- [Build MoPhone Android Sender](.github/workflows/android.yml): `MoPhone-Sender-0.2.0-arm64.apk`. The CI build is signed with a temporary debug key and is installable on ARM64 Android. Updating from 0.1.0 may require uninstalling the old app; a persistent private release key is needed for seamless future updates.
 
 Download the artifacts from the relevant run on the repository's [Actions page](https://github.com/Mortedza/MoPhone/actions). Each artifact includes a SHA-256 manifest. Only the iPhone Receiver and Android Sender are built for MoPhone.
 
@@ -23,4 +23,4 @@ Install the Sender on the Android phone and the signed receiver IPA on the iPhon
 
 Read the [MoPhone privacy note](docs/PRIVACY.md) for the data handled by this version.
 
-MoPhone is based on [EZcall by ehsatn](https://github.com/ehsatn/EZcall). Its MIT license and third-party notices remain in [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md). The receiver source is in `ios/`; the Android Sender source is in `android/app/` and `android/shared/`. Other upstream components remain in the repository as source history but are outside the MoPhone 0.1.0 distribution.
+MoPhone is based on [EZcall by ehsatn](https://github.com/ehsatn/EZcall). Its MIT license and third-party notices remain in [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md). The receiver source is in `ios/`; the Android Sender source is in `android/app/` and `android/shared/`. Other upstream components remain in the repository as source history but are outside the MoPhone 0.2.0 distribution.

@@ -105,29 +105,37 @@ struct RelaySignalIndicator: View {
 
     @ViewBuilder
     var body: some View {
-        let levels = Array(state.signalLevels.prefix(limit))
+        let lines = Array(state.visibleLines.prefix(limit))
         if !state.isConnected {
             RelayStatusBadge(state: state).connectionIcon
-        } else if levels.isEmpty {
+        } else if lines.isEmpty {
             Image(systemName: "waveform")
                 .font(.footnote.weight(.semibold))
                 .accessibilityLabel(RelayStatusBadge(state: state).connection)
         } else {
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(levels.indices, id: \.self) { index in
-                    if let level = levels[index] {
-                        RelaySignalBars(level: level)
-                    } else {
-                        Image(systemName: "questionmark")
-                            .font(.system(size: 9, weight: .semibold))
-                            .frame(width: 14.5, height: 10)
+            VStack(alignment: .trailing, spacing: 2) {
+                ForEach(lines.indices, id: \.self) { index in
+                    HStack(alignment: .bottom, spacing: 3) {
+                        if let level = lines[index].level {
+                            RelaySignalBars(level: level)
+                        } else {
+                            Image(systemName: "questionmark")
+                                .font(.system(size: 9, weight: .semibold))
+                                .frame(width: 14.5, height: 10)
+                        }
+                        if let network = lines[index].network {
+                            Text(verbatim: network)
+                                .font(.system(size: 8, weight: .bold, design: .rounded))
+                                .fixedSize()
+                        }
                     }
                 }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Android Cellular Signal"))
-            .accessibilityValue(Text(verbatim: levels.map { level in
-                level.map { "\($0)/4" } ?? String(localized: "Unavailable")
+            .accessibilityValue(Text(verbatim: lines.map { line in
+                [line.level.map { "\($0)/4" } ?? String(localized: "Unavailable"), line.network]
+                    .compactMap { $0 }.joined(separator: ", ")
             }.joined(separator: ", ")))
         }
     }

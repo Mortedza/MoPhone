@@ -334,6 +334,7 @@ final class RelayController: NSObject, ObservableObject {
         struct SIMSignal: Decodable {
             let slot: Int
             let signal: Int?
+            let network: Int?
         }
         let vpn_allowed: Bool?
         let vpn_tunnel: Bool?
@@ -377,7 +378,7 @@ final class RelayController: NSObject, ObservableObject {
             }
             if let signals = sim_signals, !signals.isEmpty {
                 return signals.prefix(8).map { line in
-                    .init(label: "SIM \(line.slot)", signal: line.signal, networkType: nil, isDataLine: false)
+                    .init(label: "SIM \(line.slot)", signal: line.signal, networkType: line.network, isDataLine: false)
                 }
             }
             if let routes = sim_routes, !routes.lines.isEmpty {

@@ -197,7 +197,7 @@ class WirelessPairing : BroadcastReceiver() {
         }
 
         private fun notification(context: Context, message: String) = Notification.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_ezcall_notification)
+            .setSmallIcon(R.drawable.ic_mophone_notification)
             .setContentTitle(context.ezcallContext().getString(R.string.s_wireless_channel))
             .setContentText(message)
             .setStyle(Notification.BigTextStyle().bigText(message))
