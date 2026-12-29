@@ -143,7 +143,7 @@ jobs:
       - name: Package and check the unsigned IPA
         id: package
         if: >-
-          github.event_name == 'push' || github.event_name == 'workflow_dispatch' || inputs.package_sideload == true
+          github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || inputs.package_sideload == true
         run: |
           app="$RUNNER_TEMP/ezcallBuild/Build/Products/Release-iphoneos/ezcall.app"
           test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = MoPhone
