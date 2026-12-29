@@ -1,6 +1,8 @@
 # ادامهٔ کار روی MoPhone
 
-**اولین کار روی گوشی** — [IPA نسخهٔ ۰٫۲٫۲، بیلد ۴](https://github.com/Mortedza/MoPhone/releases/download/v0.2.2/MoPhone-0.2.2-4-unsigned.ipa) را با myud امضا و نصب کن. از چرخ‌دنده وارد Settings و بعد Permissions شو. آخرین تست روی گوشی مربوط به ۰٫۲٫۱ بود و در همین مرحله اپ بسته شد. نتیجهٔ تست ۰٫۲٫۲ هنوز ثبت نشده است.
+**نتیجهٔ تست روی گوشی** — طبق گزارش کاربر، در نسخهٔ ۰٫۲٫۲ ورود به Settings → Permissions دیگر باعث کرش نمی‌شود. در نسخهٔ ۰٫۲٫۱ اپ در همین مرحله بسته می‌شد. قدم بعدی بررسی وضعیت دسترسی مخاطبین است.
+
+برای نصب مجدد، [IPA نسخهٔ ۰٫۲٫۲، بیلد ۴](https://github.com/Mortedza/MoPhone/releases/download/v0.2.2/MoPhone-0.2.2-4-unsigned.ipa) را با myud امضا و نصب کن.
 
 برای اندروید همان [Sender نسخهٔ ۰٫۲٫۰، فقط ARM64](https://github.com/Mortedza/MoPhone/releases/download/v0.2.0/MoPhone-Sender-0.2.0-arm64.apk) را نگه دار. وصله‌های بعدی فقط برای آیفون بودند. هش فایل‌ها در [ریلیز آیفون](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.2) و [ریلیز اندروید](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.0) قرار دارد.
 
@@ -29,7 +31,7 @@ git status -sb
 
 **Siri Calling و SMS Code AutoFill فعلاً هر دو تنظیمات عمومی MoPhone در iOS را باز می‌کنند.** در این نسخه دکمهٔ Siri درخواست مستقیم مجوز نمی‌دهد و دکمهٔ AutoFill وضعیت فعال بودن را نشان نمی‌دهد. این راه‌حل موقت برای جلوگیری از کرش هنگام ورود به صفحه است. بدون گزارش کرش، علت قطعی و نقش امضای myud مشخص نیست.
 
-1. در Settings → About نسخهٔ ۰٫۲٫۲ (۴) را تأیید کن. Permissions را باز کن، برگرد و دوباره وارد شو. اگر کرش ادامه داشت، زمان، مدل آیفون و نسخهٔ iOS را ثبت کن. در Settings → Privacy & Security → Analytics & Improvements → Analytics Data دنبال فایل همان زمان با نام MoPhone یا ezcall بگرد. قبل از اشتراک‌گذاری، اطلاعات شخصی را حذف کن.
+1. برای تست مجدد در Settings → About نسخهٔ ۰٫۲٫۲ (۴) را تأیید کن. Permissions را باز کن، برگرد و دوباره وارد شو. اگر کرش دوباره رخ داد، زمان، مدل آیفون و نسخهٔ iOS را ثبت کن. در Settings → Privacy & Security → Analytics & Improvements → Analytics Data دنبال فایل همان زمان با نام MoPhone یا ezcall بگرد. قبل از اشتراک‌گذاری، اطلاعات شخصی را حذف کن.
 2. دسترسی iPhone Contacts را تغییر بده و بعد از برگشت وضعیت Allowed، Limited یا Off را بررسی کن. وارد کردن مخاطبین داخل اپ با گزینهٔ جداگانهٔ Import Contacts انجام می‌شود.
 3. برای فعال‌سازی واقعی Siri و AutoFill، قابلیت‌های امضای نهایی اپ و افزونه را با [مجوزهای اپ](ios/Ezcall.entitlements) و [مجوزهای افزونه](ios/EzcallAutoFill.entitlements) مقایسه کن. App Group مشترک را هم بررسی کن. هر سرویس را جداگانه تست کن. فایل‌های امضا و رمزها را در ریپو قرار نده.
 4. تست `testPermissionsPageOpensWithoutSigningCapabilities` در [PairingUITests.swift](ios/ezcallUITests/PairingUITests.swift) اضافه شد. اجرای دستی در صف لغو شد و بیلد منتشرشده از نوع push بود که تست شبیه‌ساز را رد می‌کند. **تست جدید هنوز نتیجهٔ موفق ثبت‌شده ندارد.** برای اجرا از [Build MoPhone IPA](https://github.com/Mortedza/MoPhone/actions/workflows/ios-ipa.yml) گزینهٔ Run workflow روی main را بزن.
