@@ -1,26 +1,89 @@
-# MoPhone
+<div dir="rtl" align="right">
 
-MoPhone connects an iPhone receiver to an Android sender over a paired local Bluetooth link. The Android phone owns the SIM cards; the iPhone shows calls, messages, contacts and the sender's SIM signal levels.
+# موفون | MoPhone
 
-MoPhone installs separately from EZcall. The iPhone app uses `com.mortedza.mophone`; the Android Sender uses `com.mortedza.mophone.sender`. Calls and SMS use the Android phone's default SIM. Internet relay and remote push wake-up are disabled in this release.
+**تماس‌ها و پیامک‌های سیم‌کارت اندروید را روی آیفون خود داشته باشید.**
 
-## Builds
+موفون بر پایهٔ [EZcall](https://github.com/ehsatn/EZcall) ساخته شده است. گوشی اندرویدی سیم‌کارت را نگه می‌دارد و آیفون از طریق اتصال محلی بلوتوث به آن وصل می‌شود. با موفون می‌توانید تماس‌ها، پیامک‌ها و مخاطبان اشتراک‌گذاری‌شده را در آیفون ببینید و با سیم‌کارت اندروید تماس بگیرید یا پیامک بفرستید.
 
-Download the [MoPhone 0.2.2 iPhone fix](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.2) and the [MoPhone 0.2.0 Android Sender](https://github.com/Mortedza/MoPhone/releases/tag/v0.2.0). Each release provides SHA-256 checksums.
+[دانلود](#دانلود) · [آموزش نصب و اتصال](#آموزش-نصب-و-اتصال) · [تغییرات موفون](#تغییرات-موفون-نسبت-به-ezcall) · [گزارش مشکل](#گزارش-مشکل)
 
-GitHub Actions builds two artifacts on pushes to `main`:
+## دانلود
 
-- [Build MoPhone IPA](.github/workflows/ios-ipa.yml): `MoPhone-0.2.2-4-unsigned.ipa`. Sign this IPA with myud before installation. The IPA includes the iPhone app and its extensions. Siri Calling and SMS Code AutoFill require the corresponding capabilities in the signed app and AutoFill extension. The Permissions page opens iPhone Settings for these options without querying the unsigned app's credential provider state.
-- [Build MoPhone Android Sender](.github/workflows/android.yml): `MoPhone-Sender-0.2.0-arm64.apk`. The CI build is signed with a temporary debug key and is installable on ARM64 Android. Updating from 0.1.0 may require uninstalling the old app; a persistent private release key is needed for seamless future updates.
+| دستگاه | فایل | توضیح |
+| --- | --- | --- |
+| اندروید دارای سیم‌کارت | [دانلود MoPhone Sender 0.2.0](https://github.com/Mortedza/MoPhone/releases/download/v0.2.0/MoPhone-Sender-0.2.0-arm64.apk) | برای دستگاه‌های ARM64 و اندروید ۸ به بالا |
+| آیفون | [دانلود MoPhone 0.2.2، بیلد ۴](https://github.com/Mortedza/MoPhone/releases/download/v0.2.2/MoPhone-0.2.2-4-unsigned.ipa) | فایل بدون امضا، نیازمند امضا پیش از نصب |
+| آیفون، نسخهٔ آزمایشی | [دانلود MoPhone 0.2.3، بیلد ۵](https://github.com/Mortedza/MoPhone/releases/download/v0.2.3/MoPhone-0.2.3-5-unsigned.ipa) | نمایش کد خطای تماس خروجی برای عیب‌یابی |
 
-Download the artifacts from the relevant run on the repository's [Actions page](https://github.com/Mortedza/MoPhone/actions). Each artifact includes a SHA-256 manifest. Only the iPhone Receiver and Android Sender are built for MoPhone.
+نسخهٔ آیفون به iOS 16 یا جدیدتر نیاز دارد. بیلد ۰٫۲٫۳ برای عیب‌یابی منتشر شده و در تست خودکار رابط کاربری شبیه‌ساز دو آزمون ناموفق داشته است. [صفحهٔ نسخه‌های منتشرشده](https://github.com/Mortedza/MoPhone/releases) جزئیات و هش فایل‌ها را نشان می‌دهد.
 
-## Pairing
+## آموزش نصب و اتصال
 
-Install the Sender on the Android phone and the signed receiver IPA on the iPhone. Open MoPhone on both devices, grant Bluetooth and the permissions needed for the features you want, then scan the Sender's pairing code on the iPhone. Set the default outgoing SIM on Android if that phone has multiple SIM cards. Keep Bluetooth active on both phones for local delivery.
+### نصب فرستنده روی اندروید
 
-## Source and attribution
+1. فایل APK فرستنده را از جدول بالا روی گوشی اندرویدی دارای سیم‌کارت دانلود و باز کنید.
+2. اگر اندروید اجازهٔ نصب از این منبع را خواست، پس از بررسی فایل، اجازه را برای مرورگر یا فایل‌منیجر صادر کنید و نصب را ادامه دهید.
+3. MoPhone Sender را باز کنید و برای قابلیت‌هایی که استفاده می‌کنید، دسترسی‌های لازم مانند بلوتوث، تماس، پیامک، مخاطبان و اعلان‌ها را بدهید.
+4. در بخش اشتراک‌گذاری فرستنده، کنترل تماس و ارسال پیامک را در صورت نیاز فعال کنید. در گوشی دو سیم‌کارته، سیم‌کارت پیش‌فرض تماس و پیامک را در تنظیمات اندروید مشخص کنید.
 
-Read the [MoPhone privacy note](docs/PRIVACY.md) for the data handled by this version.
+فایل اندروید ۰٫۲٫۰ با کلید موقت debug امضا شده است. اگر نصب روی نسخهٔ قبلی با خطای ناسازگاری امضا روبه‌رو شد، ممکن است حذف نسخهٔ قبلی و جفت‌سازی دوباره لازم باشد. پیش از حذف، داده‌ها و تنظیمات موردنیاز خود را بررسی کنید.
 
-MoPhone is based on [EZcall by ehsatn](https://github.com/ehsatn/EZcall). Its MIT license and third-party notices remain in [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md). The receiver source is in `ios/`; the Android Sender source is in `android/app/` and `android/shared/`. Other upstream components remain in the repository as source history but are outside the MoPhone 0.2.0 distribution.
+### نصب روی آیفون
+
+1. یکی از فایل‌های IPA بالا را دانلود کنید. فایل منتشرشده بدون امضاست.
+2. فایل IPA را با ابزار امضای خود، مانند **myud**، امضا و روی آیفون نصب کنید. مراحل دقیق به حساب و روش امضای شما بستگی دارد.
+3. MoPhone را باز کنید و دسترسی‌های لازم، از جمله بلوتوث و اعلان‌ها، و در صورت استفاده میکروفون و مخاطبان را تأیید کنید.
+
+### جفت‌سازی دو گوشی
+
+1. بلوتوث هر دو گوشی را روشن کنید و آن‌ها را نزدیک هم قرار دهید.
+2. در MoPhone Sender اندروید، از بخش اتصال کد QR جفت‌سازی را نمایش دهید.
+3. MoPhone را در آیفون باز کنید و با گزینهٔ جفت‌سازی، کد QR را اسکن کنید. کد را فقط به دستگاه مورداعتماد خود نشان دهید.
+4. پس از برقراری اتصال، یک تماس و یک پیامک آزمایشی را بررسی کنید. برای استفادهٔ روزمره بلوتوث و سرویس فرستنده را فعال نگه دارید.
+
+تماس و پیامک از سیم‌کارت و طرح اپراتور گوشی اندرویدی استفاده می‌کنند. شنیدن و فرستادن صدای تماس روی آیفون به سازگاری و تنظیمات صدای گوشی اندرویدی بستگی دارد.
+
+## امکانات
+
+- مشاهده و مدیریت تماس‌ها، پیامک‌ها و مخاطبان اشتراک‌گذاری‌شده در آیفون
+- تماس و ارسال پیامک از طریق سیم‌کارت پیش‌فرض اندروید
+- نمایش وضعیت آنتن سیم‌کارت‌ها و نوع شبکه مانند 4G، در صورت گزارش اندروید
+- اتصال محلی دو دستگاه از طریق بلوتوث
+- پشتیبانی از Siri Calling و پیشنهاد کد پیامک در AutoFill در دستگاه و تنظیمات سازگار
+
+در نسخه‌های فعلی MoPhone، رلهٔ اینترنتی و بیدار کردن آیفون با پوش از راه دور غیرفعال‌اند. دریافت تماس در پس‌زمینه به وضعیت اتصال و محدودیت‌های سیستم‌عامل بستگی دارد. برای AutoFill، کد فعلی فقط پیامک‌های دارای دامنهٔ معتبر را ثبت می‌کند و ممکن است همهٔ کدها پیشنهاد نشوند.
+
+## تغییرات موفون نسبت به EZcall
+
+- نام، آیکن سبز تلفن و پیام، رابط کاربری و اعلان‌ها با هویت MoPhone شخصی‌سازی شده‌اند. شناسه‌های مستقل برنامه امکان نصب آن کنار EZcall را فراهم می‌کنند.
+- خروجی این پروژه روی **فرستندهٔ اندروید و گیرندهٔ آیفون** متمرکز است.
+- انتخاب سیم‌کارت از صفحهٔ شماره‌گیر و پیامک حذف شده و از سیم‌کارت پیش‌فرض تنظیم‌شده در اندروید استفاده می‌شود.
+- نمایش آواتارها، وضعیت آنتن دو سیم‌کارت و نوع شبکه تغییر کرده است. نوار وضعیت مخفی شده و Dynamic Island حفظ شده است.
+- رلهٔ اینترنتی و پوش تماس از راه دور در این نسخه غیرفعال شده‌اند.
+
+## تغییرات نسخه‌ها و رفع مشکلات
+
+| نسخه | تغییرات و وضعیت |
+| --- | --- |
+| ۰٫۱٫۰ | انتقال به هویت MoPhone، نصب مستقل، استفاده از سیم پیش‌فرض و تغییر نمایش رابط کاربری و آنتن‌ها |
+| ۰٫۲٫۰ | افزودن لوگوی جدید، نمایش نوع شبکه و تغییر نمایش وضعیت مجوز مخاطبین |
+| ۰٫۲٫۱ | اصلاح کرش هنگام باز کردن تنظیمات. در تست بعدی، ورود به صفحهٔ مجوزها همچنان باعث کرش می‌شد |
+| ۰٫۲٫۲ | حذف بررسی خودکار Siri و AutoFill هنگام ورود به صفحهٔ مجوزها. باز شدن این صفحه روی آیفون کاربر بدون کرش تست شده است |
+| ۰٫۲٫۳ آزمایشی | نمایش دامنه و کد خطای CallKit هنگام رد فوری تماس خروجی. دو تست رابط کاربری شبیه‌ساز ناموفق بوده‌اند |
+
+یک بار خطای شروع تماس روی آیفون گزارش شد که پس از بستن برنامه‌ها و اتصال مجدد اندروید برطرف شد. علت قطعی آن هنوز مشخص نیست. در صورت تکرار، نسخهٔ آزمایشی می‌تواند به ثبت خطای تماس خروجی کمک کند.
+
+## حریم خصوصی
+
+دستگاه‌ها اطلاعات لازم برای قابلیت‌های انتخابی شما، از جمله مخاطبان، پیامک‌ها و وضعیت تماس را بین خود ردوبدل می‌کنند. برخی قابلیت‌های اختیاری فایل و صدای تماس ممکن است از شبکهٔ محلی استفاده کنند. پیش از اشتراک‌گذاری اسکرین‌شات یا گزارش خطا، شماره‌ها، پیام‌ها و کد جفت‌سازی را حذف کنید. [یادداشت حریم خصوصی](docs/PRIVACY.md)
+
+## گزارش مشکل
+
+در [بخش Issues موفون](https://github.com/Mortedza/MoPhone/issues) مدل هر دو گوشی، نسخهٔ سیستم‌عامل و MoPhone، مراحل تکرار مشکل و متن خطا را بنویسید. لطفاً اطلاعات شخصی و کد جفت‌سازی را منتشر نکنید.
+
+## کد منبع و اعتبار
+
+موفون بر پایهٔ [EZcall](https://github.com/ehsatn/EZcall) ساخته شده است. کد آیفون در پوشهٔ [ios](ios/) و کد فرستندهٔ اندروید در [android](android/) قرار دارد. راهنمای ساخت هر پلتفرم در [مستندات آیفون](ios/README.md) و [مستندات اندروید](android/README.md) آمده است. مجوز پروژه و اجزای دیگر را در [LICENSE](LICENSE) و [THIRD_PARTY.md](THIRD_PARTY.md) ببینید.
+
+</div>
