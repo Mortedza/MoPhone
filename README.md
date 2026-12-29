@@ -15,6 +15,7 @@
 <div align="center">
   <img src="docs/screenshots/iphone-calls.png" alt="صفحه تماس‌های موفون در آیفون" width="270">
   <img src="docs/screenshots/iphone-messages.png" alt="صفحه پیام‌های موفون در آیفون" width="270">
+  <img src="docs/screenshots/iphone-settings.png" alt="صفحه تنظیمات موفون در آیفون" width="270">
 </div>
 
 ## دانلود
