@@ -2203,9 +2203,9 @@ final class RelayController: NSObject, ObservableObject {
         dialDeadlines[id] = after(25) { relay in
             relay.failOutgoingDial(id, message: "iPhone couldn’t start the call.")
         }
-        calls.requestOutgoingCall(action) { [weak self] in
+        calls.requestOutgoingCall(action) { [weak self] error in
             guard let self, self.outgoingDial?.sent == false else { return }
-            self.failOutgoingDial(id, message: "iPhone couldn’t start the call.")
+            self.failOutgoingDial(id, message: "iPhone couldn’t start the call. CallKit: \(error.domain) (\(error.code))")
         }
     }
 
@@ -5152,7 +5152,7 @@ final class RelayController: NSObject, ObservableObject {
             self.takeoverSceneID = sceneID
             let handle = call.address.isEmpty
                 ? CXHandle(type: .generic, value: ezText("Unknown caller")) : CXHandle(type: .phoneNumber, value: call.address)
-            self.calls.requestOutgoingCall(CXStartCallAction(call: id, handle: handle), takeover: true) { [weak self] in
+            self.calls.requestOutgoingCall(CXStartCallAction(call: id, handle: handle), takeover: true) { [weak self] _ in
                 guard let self, self.takeoverID == id else { return }
                 self.takeoverID = nil
                 self.report("Couldn’t move the call.")

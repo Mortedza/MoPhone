@@ -146,14 +146,14 @@ final class CallBridge: NSObject {
     }
 
     func requestOutgoingCall(_ action: CXStartCallAction, takeover: Bool = false,
-                             onRejection: @escaping @MainActor () -> Void) {
+                             onRejection: @escaping @MainActor (NSError) -> Void) {
         let actionID = action.uuid
         if takeover { takeoverActions.insert(actionID) }
         controller.request(CXTransaction(action: action)) { [weak self] error in
-            guard error != nil else { return }
+            guard let error = error as NSError? else { return }
             Task { @MainActor in
                 self?.takeoverActions.remove(actionID)
-                onRejection()
+                onRejection(error)
             }
         }
     }
